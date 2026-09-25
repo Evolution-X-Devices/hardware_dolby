@@ -43,16 +43,15 @@ The only change done above is changing := symbol to += so that manifest can't be
 
 At the end an example commit to properly implement it in your device tree could be :-
 
-[**1**] https://github.com/Spanish-or-Vanish/android_device_xiaomi_sm8350-common/commit/8ece9a976087ed03f1adb447d0ac2a3f5f1a0d3c
+**1)** [**Enable Dolby Atmos**](https://github.com/Tsaritsa-Prjkt/android_device_xiaomi_sm8250-common/commit/93a4899da79c78b50b60c04a7541de33907abd69)
 
-[**2**] https://github.com/Spanish-or-Vanish/android_device_xiaomi_sm8350-common/commit/f5abe4a589d54d8363b0f3458e09e3c069cf6384
- 
-#### Tip pick anyone for Reference:
-          https://dumps.tadiphone.dev/dumps/xiaomi/vili/-/blob/missi_phone_global-user-14-UKQ1.231207.002-V816.0.5.0.UKDMIXM-release-keys/aosp-device-tree/proprietary-files.txt#L2072
-          https://github.com/Spanish-or-Vanish/android_device_xiaomi_sm8350-common/commit/6a8f6aae347f9f864f17f2dfa5d541f83ab5b170
-          https://github.com/Spanish-or-Vanish/android_device_xiaomi_sm8350-common/commit/5c593cbd2c19d571b7e62ea4bd6b8c864a4e1d9e
+**2)** [**Enable Dolby Spatial Audio**](https://github.com/Tsaritsa-Prjkt/android_device_xiaomi_sm8250-common/commit/0ab606a8544ff95117f10c154c63e5b21e4f0218) 
+
+**3)** [**Enable Dolby Vision**](https://github.com/Tsaritsa-Prjkt/android_device_xiaomi_sm8250-common/commit/d3a8ef3197ea787fc41ad22197220c1e481de7e0)
+
 
 # Credits:
+ * [**swiitchOFF**](https://github.com/swiitchOFF)
  * [**HELLBOY017**](https://github.com/HELLBOY017)
  * [**adithya2306**](https://github.com/adithya2306)
  * [**johnmart19**](https://github.com/johnmart19)
