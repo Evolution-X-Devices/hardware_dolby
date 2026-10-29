@@ -63,6 +63,7 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
                 dolbyEffect.release()
                 dolbyEffect = createDolbyEffect()
                 if (!shouldBypassDolbyProcessing()) {
+                    dolbyEffect.dsOn = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
                     restoreSavedProfileIfNeeded()
                 }
             }
