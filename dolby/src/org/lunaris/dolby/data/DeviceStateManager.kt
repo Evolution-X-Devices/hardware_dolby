@@ -137,7 +137,7 @@ class DeviceStateManager(private val context: Context) {
             repository.setMidLevel(profile, prefs.getInt(KEY_MID_LEVEL, 0))
 
             if (repository.volumeLevelerSupported) {
-                repository.setVolumeLevelerEnabled(profile, prefs.getBoolean(KEY_VOLUME, false))
+                repository.setVolumeLevelerEnabled(profile, prefs.getBoolean(KEY_VOLUME, true))
             }
             if (repository.stereoWideningSupported) {
                 repository.setStereoWideningAmount(profile, prefs.getInt(KEY_STEREO, 32))
