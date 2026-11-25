@@ -1,0 +1,4 @@
+# Dolby Vision
+persist.vendor.dolby.     u:object_r:vendor_dolbyv_prop:s0
+persist.vendor.dolbyv.    u:object_r:vendor_dolbyv_prop:s0
+vendor.dolbyv.            u:object_r:vendor_dolbyv_prop:s0

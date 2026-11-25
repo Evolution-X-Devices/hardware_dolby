@@ -36,7 +36,8 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
 PRODUCT_COPY_FILES += \
     $(DOLBY_PATH)/configs/dax-default.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default.xml \
     $(DOLBY_PATH)/configs/dax-default-spatializer.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default-spatializer.xml \
-    $(DOLBY_PATH)/configs/media_codecs_dolby_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby_audio.xml
+    $(DOLBY_PATH)/configs/media_codecs_dolby_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby_audio.xml \
+    $(DOLBY_PATH)/configs/media_codecs_dolby_vision.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby_vision.xml
 
 # Dolby VNDK libs
 PRODUCT_PACKAGES += \
@@ -123,10 +124,9 @@ PRODUCT_PACKAGES += \
     libswgamedapaidl \
     libswspatializeraidl
 
-# Dolby vision Proprietary blobs
+# Dolby Vision (AIDL Codec2 service + open-source AIDL DolbyC2Client bridge + stock marble decoders)
 PRODUCT_COPY_FILES += \
-    $(DOLBY_PATH)/proprietary/vendor/etc/dolby_vision.cfg:$(TARGET_COPY_OUT_VENDOR)/etc/dolby_vision.cfg \
-    $(DOLBY_PATH)/proprietary/vendor/etc/init/vendor.dolbyvision.media.c2@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.dolbyvision.media.c2@1.0-service.rc
+    $(DOLBY_PATH)/proprietary/vendor/etc/dolby_vision.cfg:$(TARGET_COPY_OUT_VENDOR)/etc/dolby_vision.cfg
 
 PRODUCT_PACKAGES += \
     c2.dolby.avc.dec \
@@ -136,11 +136,8 @@ PRODUCT_PACKAGES += \
     c2.dolby.hevc.dec \
     c2.dolby.hevc.sec.dec \
     c2.dolby.store \
+    dolbycodec2 \
     libdolbyottcameracontrol \
-    libdolbyvision \
-    dolbycodec2
+    libdolbyvision
 
-# Shim
-PRODUCT_PACKAGES += \
-    libcodec2_hidl_shim.vendor
 

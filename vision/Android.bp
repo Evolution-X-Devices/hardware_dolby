@@ -1,0 +1,73 @@
+//
+// Copyright (C) 2026 The LineageOS Project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "c2.dolby.client",
+    vendor: true,
+    compile_multilib: "64",
+
+    defaults: [
+        "libcodec2-aidl-defaults",
+    ],
+
+    srcs: [
+        "DolbyC2Client.cpp",
+    ],
+
+    header_libs: [
+        "libcodec2_internal",
+    ],
+
+    shared_libs: [
+        "android.hardware.media.bufferpool2-V2-ndk",
+        "libbase",
+        "libcutils",
+        "liblog",
+        "libnativewindow",
+        "libstagefright_aidl_bufferpool2",
+        "libutils",
+    ],
+
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}
+
+cc_binary {
+    name: "dolbycodec2",
+    vendor: true,
+    relative_install_path: "hw",
+    compile_multilib: "64",
+
+    defaults: [
+        "libcodec2-aidl-defaults",
+    ],
+
+    srcs: [
+        "DolbyCodec2Service.cpp",
+    ],
+
+    header_libs: [
+        "libcodec2_internal",
+    ],
+
+    shared_libs: [
+        "c2.dolby.store",
+        "libbinder",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
+
+    init_rc: ["vendor.dolbyvision.media.c2-service.rc"],
+    vintf_fragments: ["vendor.dolbyvision.media.c2-service.xml"],
+
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}

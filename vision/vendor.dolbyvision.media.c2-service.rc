@@ -1,6 +1,7 @@
 service dolbycodec2 /vendor/bin/hw/dolbycodec2
+    interface aidl android.hardware.media.c2.IComponentStore/dolby
     class hal
     user mediacodec
     group camera mediadrm drmrpc
     ioprio rt 4
-    writepid /dev/cpuset/foreground/tasks
+    task_profiles ProcessCapacityHigh
