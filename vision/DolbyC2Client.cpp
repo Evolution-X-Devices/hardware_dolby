@@ -413,7 +413,12 @@ std::shared_ptr<DolbyC2Client> DolbyC2Client::CreateFromService(const char* serv
     std::string instance = (serviceName && serviceName[0] != '\0') ? serviceName : "default";
     std::string fullName = std::string(c2_aidl::IComponentStore::descriptor) + "/" + instance;
 
-    ::ndk::SpAIBinder binder(AServiceManager_waitForService(fullName.c_str()));
+    ::ndk::SpAIBinder binder;
+    if (__builtin_available(android 31, *)) {
+        binder.set(AServiceManager_waitForService(fullName.c_str()));
+    } else {
+        binder.set(AServiceManager_getService(fullName.c_str()));
+    }
     std::shared_ptr<c2_aidl::IComponentStore> store = c2_aidl::IComponentStore::fromBinder(binder);
     if (!store) {
         ALOGE("CreateFromService: failed to connect to AIDL service %s", fullName.c_str());
