@@ -6,6 +6,7 @@
 package org.lunaris.dolby.data.autoeq
 
 import android.content.Context
+import android.util.Log
 import android.util.LruCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -17,7 +18,7 @@ class AutoEqRepository(context: Context) {
     private val api = AutoEqApi(AutoEqDownloader(context))
     
     private val memoryCache = LruCache<String, AutoEqProfile>(50)
-    private var cachedIndex: List<IndexEntry> = emptyList()
+    @Volatile private var cachedIndex: List<IndexEntry> = emptyList()
     private val downloadMutex = Mutex()
 
     suspend fun initialize() = withContext(Dispatchers.IO) {
@@ -28,16 +29,20 @@ class AutoEqRepository(context: Context) {
             val remoteMetaString = api.getMetadata()
             
             if (remoteMetaString != null) {
-                val remoteMeta = AutoEqMetadata.fromJson(remoteMetaString)
-                
-                if (localMeta?.indexHash != remoteMeta.indexHash || cachedIndex.isEmpty()) {
-                    val remoteIndexString = api.getIndex()
-                    if (remoteIndexString != null) {
-                        val newIndex = AutoEqIndex.fromJson(remoteIndexString)
-                        cache.saveIndex(newIndex)
-                        cache.saveMetadata(remoteMeta)
-                        cachedIndex = newIndex.profiles
+                try {
+                    val remoteMeta = AutoEqMetadata.fromJson(remoteMetaString)
+                    
+                    if (localMeta?.indexHash != remoteMeta.indexHash || cachedIndex.isEmpty()) {
+                        val remoteIndexString = api.getIndex()
+                        if (remoteIndexString != null) {
+                            val newIndex = AutoEqIndex.fromJson(remoteIndexString)
+                            cache.saveIndex(newIndex)
+                            cache.saveMetadata(remoteMeta)
+                            cachedIndex = newIndex.profiles
+                        }
                     }
+                } catch (e: Exception) {
+                    Log.e(AutoEqConfig.TAG, "Failed to parse AutoEQ index/metadata", e)
                 }
             }
         }
@@ -58,12 +63,15 @@ class AutoEqRepository(context: Context) {
         
         downloadMutex.withLock {
             val remoteString = api.getProfile(id) ?: return@withContext null
-            val profile = AutoEqProfile.fromJson(remoteString)
-            
-            cache.saveProfile(profile)
-            memoryCache.put(id, profile)
-            
-            return@withContext profile
+            return@withContext try {
+                val profile = AutoEqProfile.fromJson(remoteString)
+                cache.saveProfile(profile)
+                memoryCache.put(id, profile)
+                profile
+            } catch (e: Exception) {
+                Log.e(AutoEqConfig.TAG, "Failed to parse AutoEQ profile $id", e)
+                null
+            }
         }
     }
 }
