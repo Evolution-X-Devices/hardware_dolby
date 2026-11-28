@@ -151,24 +151,27 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     fun applySavedState() {
+        if (isReleased) return
         checkEffect()
-        val savedEnabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
-        val runtimeEnabled = savedEnabled && !shouldBypassDolbyProcessing()
         try {
-            dolbyEffect.dsOn = runtimeEnabled
-        } catch (e: Exception) {
-            // After an audioserver restart the old effect can still report control while every
-            // call on it fails; recreate it once instead of crashing the sticky service.
-            DolbyConstants.dlog(TAG, "Effect unusable (${e.message}), recreating")
+            applySavedStateInternal()
+        } catch (e: RuntimeException) {
+            // The effect may reject parameters if control was lost; recreate once.
+            Log.w(TAG, "Failed to apply saved state, recreating effect: ${e.message}")
             try {
-                runCatching { dolbyEffect.release() }
+                dolbyEffect.release()
                 dolbyEffect = createDolbyEffect()
-                dolbyEffect.dsOn = runtimeEnabled
-            } catch (e2: Exception) {
-                Log.e(TAG, "Dolby effect not available: ${e2.message}")
-                return
+                applySavedStateInternal()
+            } catch (e: RuntimeException) {
+                Log.e(TAG, "Failed to apply saved state: ${e.message}")
             }
         }
+    }
+
+    private fun applySavedStateInternal() {
+        val savedEnabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
+        val runtimeEnabled = savedEnabled && !shouldBypassDolbyProcessing()
+        dolbyEffect.dsOn = runtimeEnabled
         if (runtimeEnabled) {
             restoreSavedProfileIfNeeded()
         } else if (savedEnabled) {
