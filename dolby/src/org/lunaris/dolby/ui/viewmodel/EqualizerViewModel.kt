@@ -21,6 +21,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancelChildren
+import kotlin.math.ln
+import kotlin.math.roundToInt
 
 class EqualizerViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -214,41 +216,40 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
     
-    private fun parseAutoEqString(eqString: String): Map<Int, Int> {
-        val map = mutableMapOf<Int, Int>()
+    private fun parseAutoEqString(eqString: String): Map<Double, Double> {
+        val map = mutableMapOf<Double, Double>()
         val cleanString = eqString.removePrefix("GraphicEQ:").trim()
         val pairs = cleanString.split(";")
         
         for (pair in pairs) {
             val parts = pair.trim().split(Regex("\\s+"))
             if (parts.size == 2) {
-                val hz = parts[0].toIntOrNull()
-                val db = parts[1].toFloatOrNull()
-                if (hz != null && db != null) {
-                    map[hz] = (db * 10).toInt()
+                val hz = parts[0].toDoubleOrNull()
+                val db = parts[1].toDoubleOrNull()
+                if (hz != null && hz > 0.0 && db != null) {
+                    map[hz] = db
                 }
             }
         }
         return map
     }
 
-    private fun interpolateGainForFrequency(targetHz: Int, autoEqData: Map<Int, Int>): Int {
-        if (autoEqData.containsKey(targetHz)) {
-            return autoEqData[targetHz]!!
-        }
+    private fun interpolateGainForFrequency(targetHz: Int, autoEqData: Map<Double, Double>): Int {
+        val target = targetHz.toDouble()
+        autoEqData[target]?.let { return (it * 10.0).roundToInt() }
 
         val sortedFreqs = autoEqData.keys.sorted()
-        val lowerHz = sortedFreqs.lastOrNull { it < targetHz }
-        val upperHz = sortedFreqs.firstOrNull { it > targetHz }
+        val lowerHz = sortedFreqs.lastOrNull { it < target }
+        val upperHz = sortedFreqs.firstOrNull { it > target }
 
-        if (lowerHz == null) return autoEqData[upperHz] ?: 0
-        if (upperHz == null) return autoEqData[lowerHz] ?: 0
+        if (lowerHz == null) return ((autoEqData[upperHz] ?: 0.0) * 10.0).roundToInt()
+        if (upperHz == null) return ((autoEqData[lowerHz] ?: 0.0) * 10.0).roundToInt()
 
         val lowerGain = autoEqData[lowerHz]!!
         val upperGain = autoEqData[upperHz]!!
         
-        val ratio = (targetHz - lowerHz).toFloat() / (upperHz - lowerHz)
-        return (lowerGain + ratio * (upperGain - lowerGain)).toInt()
+        val ratio = (ln(target) - ln(lowerHz)) / (ln(upperHz) - ln(lowerHz))
+        return ((lowerGain + ratio * (upperGain - lowerGain)) * 10.0).roundToInt()
     }
 
     private fun getBuiltInPresets(bandMode: BandMode): List<EqualizerPreset> {

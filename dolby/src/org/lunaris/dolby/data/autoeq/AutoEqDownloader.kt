@@ -13,13 +13,19 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 import java.util.zip.GZIPInputStream
 
 object AutoEqConfig {
     const val BASE_URL = "https://raw.githubusercontent.com/Pong-Development/DolbyProfiles/main"
     const val METADATA = "$BASE_URL/metadata.json"
     const val INDEX = "$BASE_URL/index.json.gz"
-    fun profile(id: String) = "$BASE_URL/profiles/$id.json.gz"
+    fun profile(id: String): String {
+        val encodedPath = id.split("/").joinToString("/") { segment ->
+            URLEncoder.encode(segment, "UTF-8").replace("+", "%20")
+        }
+        return "$BASE_URL/profiles/$encodedPath.json.gz"
+    }
     
     const val TAG = "AutoEqNetwork"
     const val USER_AGENT = "Lunaris-Dolby-AutoEQ/1.0"
@@ -59,7 +65,7 @@ class AutoEqDownloader(context: Context) {
             }
 
             val responseCode = connection.responseCode
-            if (responseCode != HttpURLConnection.HTTP_OK && responseCode != HttpURLConnection.HTTP_NOT_MODIFIED) {
+            if (responseCode != HttpURLConnection.HTTP_OK) {
                 Log.w(AutoEqConfig.TAG, "HTTP $responseCode for URL: $urlString")
                 return@withContext null
             }

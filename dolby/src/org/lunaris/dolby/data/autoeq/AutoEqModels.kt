@@ -21,7 +21,7 @@ data class AutoEqMetadata(
                 version = obj.getInt("version"),
                 profileCount = obj.getInt("profileCount"),
                 indexHash = obj.getString("indexHash"),
-                timestamp = if (obj.has("timestamp")) obj.getLong("timestamp") else null
+                timestamp = if (obj.has("timestamp") && !obj.isNull("timestamp")) obj.getLong("timestamp") else null
             )
         }
         fun toJson(data: AutoEqMetadata): String {
