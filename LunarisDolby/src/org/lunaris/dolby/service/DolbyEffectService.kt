@@ -94,13 +94,6 @@ class DolbyEffectService : Service() {
                 return
             }
 
-            if (isDeviceStateMemoryEnabled) {
-                removedDevices.forEach { device ->
-                    val key = deviceStateManager.deviceKey(device)
-                    Log.d(TAG, "Snapshotting state for removed device: $key")
-                    deviceStateManager.saveSnapshot(key, repository)
-                }
-            }
             handleDeviceChange()
         }
     }
@@ -196,11 +189,18 @@ class DolbyEffectService : Service() {
         val newDevice = getCurrentOutputDevice()
         val oldDevice = previousActiveDevice
 
+        if (oldDevice?.id == newDevice?.id) {
+            repository.updateSpeakerState()
+            return
+        }
+
         if (oldDevice != null && isDeviceStateMemoryEnabled) {
             val oldKey = deviceStateManager.deviceKey(oldDevice)
             Log.d(TAG, "Saving snapshot for previous device: $oldKey")
             deviceStateManager.saveSnapshot(oldKey, repository)
         }
+
+        repository.updateSpeakerState()
 
         if (newDevice != null) {
             val newKey = deviceStateManager.deviceKey(newDevice)
@@ -217,7 +217,6 @@ class DolbyEffectService : Service() {
             }
             previousActiveDevice = newDevice
         } else {
-            repository.updateSpeakerState()
             repository.applySavedState()
             previousActiveDevice = null
         }

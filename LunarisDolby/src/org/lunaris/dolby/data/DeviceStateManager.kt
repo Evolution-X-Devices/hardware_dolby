@@ -126,15 +126,15 @@ class DeviceStateManager(private val context: Context) {
             repository.setDialogueEnhancerEnabled(profile, prefs.getBoolean(KEY_DIALOGUE, false))
             repository.setDialogueEnhancerAmount(profile, prefs.getInt(KEY_DIALOGUE_AMT, 6))
 
-            repository.setBassEnhancerEnabled(profile, prefs.getBoolean(KEY_BASS_ENABLED, false))
             repository.setBassCurve(profile, prefs.getInt(KEY_BASS_CURVE, 0))
             repository.setBassLevel(profile, prefs.getInt(KEY_BASS_LEVEL, 0))
+            repository.setBassEnhancerEnabled(profile, prefs.getBoolean(KEY_BASS_ENABLED, false))
 
-            repository.setTrebleEnhancerEnabled(profile, prefs.getBoolean(KEY_TREBLE_ENABLED, false))
             repository.setTrebleLevel(profile, prefs.getInt(KEY_TREBLE_LEVEL, 0))
+            repository.setTrebleEnhancerEnabled(profile, prefs.getBoolean(KEY_TREBLE_ENABLED, false))
 
-            repository.setMidEnhancerEnabled(profile, prefs.getBoolean(KEY_MID_ENABLED, false))
             repository.setMidLevel(profile, prefs.getInt(KEY_MID_LEVEL, 0))
+            repository.setMidEnhancerEnabled(profile, prefs.getBoolean(KEY_MID_ENABLED, false))
 
             if (repository.volumeLevelerSupported) {
                 repository.setVolumeLevelerEnabled(profile, prefs.getBoolean(KEY_VOLUME, false))
