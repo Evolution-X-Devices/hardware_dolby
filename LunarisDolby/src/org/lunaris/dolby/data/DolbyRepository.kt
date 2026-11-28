@@ -10,6 +10,7 @@ import android.content.SharedPreferences
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.util.Log
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.DolbyConstants.DsParam
 import org.lunaris.dolby.R
@@ -137,7 +138,24 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
     }
 
     fun applySavedState() {
-        checkEffect()
+        if (isReleased) return
+            checkEffect()
+        try {
+            applySavedStateInternal()
+        } catch (e: RuntimeException) {
+            // The effect may reject parameters if control was lost; recreate once.
+            Log.w(TAG, "Failed to apply saved state, recreating effect: ${e.message}")
+            try {
+                dolbyEffect.release()
+                dolbyEffect = createDolbyEffect()
+                applySavedStateInternal()
+            } catch (e: RuntimeException) {
+                Log.e(TAG, "Failed to apply saved state: ${e.message}")
+            }
+        }
+    }
+
+    private fun applySavedStateInternal() {
         val savedEnabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, true)
         val runtimeEnabled = savedEnabled && !shouldBypassDolbyProcessing()
         dolbyEffect.dsOn = runtimeEnabled
