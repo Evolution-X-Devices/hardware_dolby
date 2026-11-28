@@ -51,7 +51,10 @@ class PresetExportManager(private val context: Context) {
         if (version > PRESET_FILE_VERSION) {
             throw IllegalArgumentException("Preset version not supported")
         }
-        val name = json.getString("name")
+        val name = json.getString("name").trim()
+        if (name.isEmpty()) {
+            throw IllegalArgumentException("Preset name cannot be empty")
+        }
         val bandMode = if (json.has("bandMode")) {
             BandMode.fromValue(json.getString("bandMode"))
         } else {
@@ -64,7 +67,7 @@ class PresetExportManager(private val context: Context) {
             val gainObj = gainsArray.getJSONObject(i)
             bandGains.add(BandGain(
                 frequency = gainObj.getInt("frequency"),
-                gain = gainObj.getInt("gain")
+                gain = gainObj.getInt("gain").coerceIn(-150, 150)
             ))
         }
         
@@ -87,8 +90,10 @@ class PresetExportManager(private val context: Context) {
         withContext(Dispatchers.IO) {
             try {
                 val json = exportPresetToJson(preset)
-                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                    BufferedWriter(OutputStreamWriter(outputStream, Charsets.UTF_8)).use { writer ->
+                val outputStream = context.contentResolver.openOutputStream(uri)
+                    ?: throw IOException("Cannot open file for writing")
+                outputStream.use { stream ->
+                    BufferedWriter(OutputStreamWriter(stream, Charsets.UTF_8)).use { writer ->
                         writer.write(json)
                     }
                 }
@@ -130,8 +135,10 @@ class PresetExportManager(private val context: Context) {
                 }
                 put("presets", presetsArray)
             }
-            context.contentResolver.openOutputStream(uri)?.use { outputStream ->
-                BufferedWriter(OutputStreamWriter(outputStream, Charsets.UTF_8)).use { writer ->
+            val outputStream = context.contentResolver.openOutputStream(uri)
+                ?: throw IOException("Cannot open file for writing")
+            outputStream.use { stream ->
+                BufferedWriter(OutputStreamWriter(stream, Charsets.UTF_8)).use { writer ->
                     writer.write(json.toString(2))
                 }
             }
@@ -166,7 +173,8 @@ class PresetExportManager(private val context: Context) {
         withContext(Dispatchers.IO) {
             try {
                 val json = exportPresetToJson(preset)
-                val fileName = "${preset.name.replace(" ", "_")}_${preset.bandMode.value}band$FILE_EXTENSION"
+                val safeName = preset.name.replace(Regex("[^a-zA-Z0-9._-]"), "_").ifBlank { "preset" }
+                val fileName = "${safeName}_${preset.bandMode.value}band$FILE_EXTENSION"
                 val cacheDir = File(context.cacheDir, "shared_presets")
                 cacheDir.mkdirs()
                 val file = File(cacheDir, fileName)
@@ -196,10 +204,10 @@ class PresetExportManager(private val context: Context) {
             }
         }
 
-    suspend fun copyPresetToClipboard(preset: EqualizerPreset): Result<Unit> = 
-        withContext(Dispatchers.IO) {
-            try {
-                val json = exportPresetToJson(preset)
+    suspend fun copyPresetToClipboard(preset: EqualizerPreset): Result<Unit> {
+        return try {
+            val json = exportPresetToJson(preset)
+            withContext(Dispatchers.Main) {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) 
                     as android.content.ClipboardManager
                 val clip = android.content.ClipData.newPlainText(
@@ -207,28 +215,33 @@ class PresetExportManager(private val context: Context) {
                     json
                 )
                 clipboard.setPrimaryClip(clip)
-                Result.success(Unit)
-            } catch (e: Exception) {
-                Result.failure(e)
             }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
+    }
 
-    suspend fun importPresetFromClipboard(): Result<EqualizerPreset> = 
-        withContext(Dispatchers.IO) {
-            try {
+    suspend fun importPresetFromClipboard(): Result<EqualizerPreset> {
+        return try {
+            val text = withContext(Dispatchers.Main) {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) 
                     as android.content.ClipboardManager
                 val clip = clipboard.primaryClip
-                
                 if (clip != null && clip.itemCount > 0) {
-                    val text = clip.getItemAt(0).text.toString()
-                    val preset = importPresetFromJson(text)
-                    Result.success(preset)
+                    clip.getItemAt(0).coerceToText(context)?.toString()
                 } else {
-                    Result.failure(IllegalStateException("No data in clipboard"))
+                    null
                 }
-            } catch (e: Exception) {
-                Result.failure(e)
             }
+            if (!text.isNullOrBlank()) {
+                val preset = importPresetFromJson(text)
+                Result.success(preset)
+            } else {
+                Result.failure(IllegalStateException("No data in clipboard"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
         }
+    }
 }

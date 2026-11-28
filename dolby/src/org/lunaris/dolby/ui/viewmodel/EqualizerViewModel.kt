@@ -265,29 +265,9 @@ class EqualizerViewModel(application: Application) : AndroidViewModel(applicatio
                 BandMode.TWENTY_BAND -> DolbyRepository.BAND_FREQUENCIES_20
             }
             
-            val tenBandGains = gains.filterIndexed { i, _ -> i % 2 == 0 }
-            
             val targetGains = when (bandMode) {
-                BandMode.TEN_BAND -> tenBandGains
-                BandMode.FIFTEEN_BAND -> {
-                    val result = mutableListOf<Int>()
-                    result.add(tenBandGains[0])
-                    result.add(tenBandGains[0])
-                    result.add(tenBandGains[0])
-                    result.add(tenBandGains[1])
-                    result.add(tenBandGains[2])
-                    result.add(tenBandGains[3])
-                    result.add(tenBandGains[4])
-                    result.add((tenBandGains[4] + tenBandGains[5]) / 2)
-                    result.add(tenBandGains[5])
-                    result.add((tenBandGains[5] + tenBandGains[6]) / 2)
-                    result.add(tenBandGains[6])
-                    result.add((tenBandGains[6] + tenBandGains[7]) / 2)
-                    result.add(tenBandGains[7])
-                    result.add((tenBandGains[7] + tenBandGains[8]) / 2)
-                    result.add(tenBandGains[9])
-                    result
-                }
+                BandMode.TEN_BAND -> DolbyRepository.TEN_BAND_INDICES.map { gains.getOrElse(it) { 0 } }
+                BandMode.FIFTEEN_BAND -> DolbyRepository.FIFTEEN_BAND_INDICES.map { gains.getOrElse(it) { 0 } }
                 BandMode.TWENTY_BAND -> gains
             }
             
