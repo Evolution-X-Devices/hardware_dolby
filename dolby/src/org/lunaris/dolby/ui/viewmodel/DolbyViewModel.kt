@@ -116,10 +116,13 @@ class DolbyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 repository.setDolbyEnabled(enabled)
-                if (enabled) {
-                    DolbyEffectService.start(getApplication())
+                val app = getApplication<Application>()
+                val deviceStateMemoryEnabled = app.getSharedPreferences("dolby_prefs", android.content.Context.MODE_PRIVATE)
+                    .getBoolean(DolbyConstants.PREF_DEVICE_STATE_MEMORY, false)
+                if (enabled || deviceStateMemoryEnabled) {
+                    DolbyEffectService.start(app)
                 } else {
-                    DolbyEffectService.stop(getApplication())
+                    DolbyEffectService.stop(app)
                 }
                 loadSettings()
             } catch (e: Exception) {
