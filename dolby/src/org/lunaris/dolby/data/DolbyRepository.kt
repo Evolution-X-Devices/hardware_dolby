@@ -10,6 +10,7 @@ import android.content.SharedPreferences
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.util.Log
 import org.lunaris.dolby.DolbyConstants
 import org.lunaris.dolby.DolbyConstants.DsParam
 import org.lunaris.dolby.R
@@ -140,7 +141,21 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
         checkEffect()
         val savedEnabled = defaultPrefs.getBoolean(DolbyConstants.PREF_ENABLE, false)
         val runtimeEnabled = savedEnabled && !shouldBypassDolbyProcessing()
-        dolbyEffect.dsOn = runtimeEnabled
+        try {
+            dolbyEffect.dsOn = runtimeEnabled
+        } catch (e: Exception) {
+            // After an audioserver restart the old effect can still report control while every
+            // call on it fails; recreate it once instead of crashing the sticky service.
+            DolbyConstants.dlog(TAG, "Effect unusable (${e.message}), recreating")
+            try {
+                runCatching { dolbyEffect.release() }
+                dolbyEffect = createDolbyEffect()
+                dolbyEffect.dsOn = runtimeEnabled
+            } catch (e2: Exception) {
+                Log.e(TAG, "Dolby effect not available: ${e2.message}")
+                return
+            }
+        }
         if (runtimeEnabled) {
             restoreSavedProfileIfNeeded()
         } else if (savedEnabled) {
