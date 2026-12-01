@@ -12,8 +12,8 @@ Stack
   `libdlbvolaidl` (volume listener), `libswgamedapaidl` (game DAP)
 - Codec2: `vendor.dolby.media.c2-default-service-dax` (AC3/EAC3/EAC3-JOC/AC4)
 - App: XiaomiDolby (Lunaris-based), replaces MusicFX/AudioFX
-- Dolby Vision (optional, `TARGET_INCLUDES_DolbyVision`): HEVC/AVC decoders and
-  HEVC encoder (`c2.dolby.*`), served over AIDL, see "Dolby Vision" below
+- Dolby Vision (optional, `TARGET_INCLUDES_DolbyVision`): HEVC and AVC decoders
+  served over AIDL, see "Dolby Vision" below
 
 Blobs
 -----
@@ -122,39 +122,29 @@ Dolby Vision
 Optional, off by default. Set `TARGET_INCLUDES_DolbyVision := true` before
 `hardware/dolby/dolby.mk` is inherited. Everything below is behind that flag.
 
-Blobs: the marble stock image (missi_phone_cn V816.0.14.0.UMRCNXM, Android 14),
-from https://github.com/gm-stuffs/redmi_marble_dump. They are HIDL Codec2 1.0
-blobs: `c2.dolby.{avc.dec,avc.sec.dec,client,egl,hevc.dec,hevc.enc,hevc.sec.dec,store}`,
-`libdolbyvision` and `libdolbyottcameracontrol` (64-bit only). They link the
-plain `libstagefright_foundation`, and none of them lists `libcodec2_shim` or
-`libcodec2_hidl_shim` as NEEDED. `dolby_vision.cfg` is also marble's (Tmax 900)
-and `media_codecs_dolby_vision.xml` is the decoder/encoder list.
+The decoders are the marble stock Dolby Vision Codec2 libraries (HEVC and AVC,
+normal and secure): `c2.dolby.{avc.dec,avc.sec.dec,hevc.dec,hevc.sec.dec}`,
+`c2.dolby.store`, `c2.dolby.egl`, `libdolbyvision` (patched to allocate its
+GraphicBuffer with the new size) and `libdolbyottcameracontrol`, 64-bit only.
+`dolby_vision.cfg` is marble's (Tmax 900) and `media_codecs_dolby_vision.xml`
+declares `c2.dolby.decoder.{hevc,avc}{,.secure}`. There is no encoder.
 
-The stock services are not used. `media.c2.hal.selection=aidl` on 6.6 makes
-`Codec2Client` list AIDL stores only, and the QTI store is AIDL only, so two
-services bridge the HIDL blobs:
+`media.c2.hal.selection=aidl` on 6.6 makes `Codec2Client` list AIDL stores only,
+so the stock HIDL client and services are replaced by two small pieces:
 
-- `vendor.dolbyvision.media.c2-service` (`codec2/DolbyC2Service.cpp`) serves
-  `c2.dolby.store` as AIDL `android.hardware.media.c2.IComponentStore/default10`.
-  `default9` is the Dolby audio store and `default2` the QTI audio store.
-  `c2.dolby.client` converts each `C2Work` with the HIDL `objcpy()`, which only
-  accepts HIDL-pool-backed blocks, so the service copies every linear input
-  buffer into a `VER_HIDL` pool block before the Dolby component queues it.
-  The original AIDL-backed buffers are kept by frame index and put back into
-  each work item (done or flushed) before the AIDL listener converts it, as
-  the copies have no AIDL `BufferPoolData`.
-- `vendor.dolbyvision.media.c2-qti-hidl-service` (`codec2/QtiC2HidlStore.cpp`)
-  loads `libqcodec2_core.so` and serves the QTI store over HIDL
-  `IComponentStore/default`, which is where `c2.dolby.client` looks for the
-  hardware decoder. The framework never lists it. It calls the store factory
-  through vtable slot 2, so it depends on the layout of the vendor
-  `libqcodec2_core.so`.
-
-`c2.dolby.client` imports `objcpy()` under its old, pre-template mangled name.
-`libcodec2_shim` (`hardware/lineage/compat`) exports it and forwards to the
-platform function. The blobs do not list it as NEEDED, so it is in the
-client's `shared_libs` for `check_elf` and the c2-service links it explicitly. Do not add a shim that redefines it with another signature: it would
-win symbol resolution and truncate the sender pointer.
+- `c2.dolby.client` (`vision/DolbyC2Client.cpp`) is rebuilt from source on
+  `android.hardware.media.c2-V1-ndk` and `libstagefright_aidl_bufferpool2`. It
+  keeps the exported symbols and the public field layout (offsets 0x00 to
+  0x58, checked by `static_assert`) that the decoder libraries read directly,
+  and delegates hardware decoding to the AIDL QTI store (`default`). Work is
+  converted with the stock `ToAidl` and `FromAidl` helpers, so there is no HIDL
+  buffer pool and no `objcpy()`.
+- `dolbycodec2` (`vision/DolbyCodec2Service.cpp`) serves `c2.dolby.store` as
+  AIDL `android.hardware.media.c2.IComponentStore/dolby`. The instance is
+  declared in `vision/vendor.dolbyvision.media.c2-service.xml` and in
+  `compatibility_matrix_dolby_c2.xml`, next to `default9`, the Dolby audio
+  store. It keeps vndbinder active for the EGL and gralloc clients inside
+  `libdolbyvision`.
 
 Device wiring, in addition to the audio steps below:
 - `TARGET_INCLUDES_DolbyVision := true`
@@ -164,24 +154,11 @@ Device wiring, in addition to the audio steps below:
 - `ro.vendor.display.dolbyvision.support=true`, read by the `hardware_qcom_display`
   composer, so HWC advertises `Hdr::DOLBY_VISION` (the Dolby Vision tone mapping
   runs in the Codec2 EGL pipeline, not in `libsdmextension`)
-- `mediacodec` may reach the framework sensor service (LightSense, ambient
-  adaptive tone mapping), see `sepolicy/vendor/mediacodec.te`
-
-Known issue: the QTI decoder can reject the output format the Dolby client
-sets. It logs `QC2V4l2Codec: ? is not a supported pixel format!` for format 34
-in surface mode, or `YV12 is not a supported pixel format!` in ByteBuffer
-mode, then `Failed to set resolution and buffer size for OUT port` and
-`Configuring hw component failed`. The stock A14 `libqcodec2_v4l2codec` has the
-same check and message, so it is not specific to the 6.6 libraries. Its V4L2
-pixel format names are NV12, NV12 UBWC, P010, TP10 UBWC and RGBA8888 UBWC, and
-`Created 0 filters for pipelined codec c2.qti.hevc.decoder` is logged for every
-session. `vendor.qc2.log.msg`, `vendor.qc2.log.trace` and
-`vendor.qc2.log.buffers` raise the QC2 logging.
 
 Debugging:
 
 ```
-logcat -s dolby-c2-service dolbyvision-qti-c2-hidl DolbyC2Client C2DolbyHevcDec QC2V4l2Codec QC2Interface
+logcat -s dolbycodec2 DolbyC2Client C2DolbyHevcDec QC2V4l2Codec QC2Interface
 dumpsys media.codec | grep -i dolby
 ```
 
@@ -225,7 +202,7 @@ References
 - https://github.com/halcyonproject/packages_halcyon_apps_Dolby (17.0)
 - https://github.com/emerald-crdroid13/android_device_xiaomi_emerald (crdroid-17)
 - https://github.com/gm-stuffs/redmi_marble_dump (Dolby Vision blobs, marble stock)
-- https://github.com/yildizahmet033-commits/hardware_dolby-acerhizm (rising-zeus-6.6, Vision services)
+- https://github.com/tgiraud2007/hardware_dolby (seventeen, AIDL Dolby Vision client and service)
 
 Credits
 -------
