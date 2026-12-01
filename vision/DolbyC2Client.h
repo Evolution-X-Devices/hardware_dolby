@@ -55,6 +55,12 @@ public:
                 std::vector<std::shared_ptr<C2ParamDescriptor>>* params) const;
 
     private:
+        c2_status_t configInternal(
+                const std::vector<C2Param*>& params,
+                c2_blocking_t mayBlock,
+                std::vector<std::unique_ptr<C2SettingResult>>* failures,
+                bool allowRetry);
+
         std::shared_ptr<::aidl::android::hardware::media::c2::IConfigurable> mConfigurable;
     };
 

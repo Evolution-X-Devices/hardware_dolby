@@ -21,6 +21,7 @@
 #include <codec2/aidl/ParamTypes.h>
 #include <log/log.h>
 
+#include <cstring>
 #include <limits>
 #include <mutex>
 
@@ -217,6 +218,14 @@ c2_status_t DolbyC2Client::Interface::config(
         const std::vector<C2Param*>& params,
         c2_blocking_t mayBlock,
         std::vector<std::unique_ptr<C2SettingResult>>* failures) {
+    return configInternal(params, mayBlock, failures, true /* allowRetry */);
+}
+
+c2_status_t DolbyC2Client::Interface::configInternal(
+        const std::vector<C2Param*>& params,
+        c2_blocking_t mayBlock,
+        std::vector<std::unique_ptr<C2SettingResult>>* failures,
+        bool allowRetry) {
     if (!mConfigurable) {
         return C2_NO_INIT;
     }
@@ -233,6 +242,54 @@ c2_status_t DolbyC2Client::Interface::config(
         return status;
     }
     status = static_cast<c2_status_t>(result.status.status);
+
+    // The Dolby decoders hand the hardware component values it may not
+    // accept, e.g. HAL_PIXEL_FORMAT_IMPLEMENTATION_DEFINED as the output
+    // pixel format. When that happens, report which params were refused
+    // and apply the rest, so the component keeps its own default for the
+    // refused ones instead of failing the whole configuration.
+    if (status != C2_OK && !result.failures.empty() && allowRetry) {
+        std::vector<C2Param::Index> refused;
+        for (const c2_aidl::SettingResult& sf : result.failures) {
+            std::unique_ptr<C2SettingResult> failure;
+            if (!c2_aidl::utils::FromAidl(&failure, sf) || !failure) {
+                continue;
+            }
+            refused.push_back(failure->field.index());
+        }
+        std::vector<C2Param*> accepted;
+        for (C2Param* param : params) {
+            if (!param) {
+                continue;
+            }
+            bool isRefused = false;
+            for (const C2Param::Index& index : refused) {
+                if (param->index().typeIndex() == index.typeIndex()) {
+                    isRefused = true;
+                    break;
+                }
+            }
+            if (isRefused) {
+                uint32_t value = 0;
+                if (param->size() >= sizeof(C2Param) + sizeof(value)) {
+                    memcpy(&value, reinterpret_cast<const uint8_t*>(param) + sizeof(C2Param),
+                           sizeof(value));
+                }
+                ALOGW("Interface::config: component refused param index=0x%x value=0x%x (%u), "
+                      "keeping its default",
+                      static_cast<uint32_t>(param->index()), value, value);
+            } else {
+                accepted.push_back(param);
+            }
+        }
+        if (accepted.size() != params.size()) {
+            if (accepted.empty()) {
+                return C2_OK;
+            }
+            return configInternal(accepted, mayBlock, failures, false /* allowRetry */);
+        }
+    }
+
     if (failures) {
         size_t i = failures->size();
         failures->resize(i + result.failures.size());
