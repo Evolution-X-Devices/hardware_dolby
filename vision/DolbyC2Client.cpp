@@ -251,11 +251,7 @@ c2_status_t DolbyC2Client::Interface::configInternal(
     if (status != C2_OK && !result.failures.empty() && allowRetry) {
         std::vector<C2Param::Index> refused;
         for (const c2_aidl::SettingResult& sf : result.failures) {
-            std::unique_ptr<C2SettingResult> failure;
-            if (!c2_aidl::utils::FromAidl(&failure, sf) || !failure) {
-                continue;
-            }
-            refused.push_back(failure->field.index());
+            refused.emplace_back(static_cast<uint32_t>(sf.field.paramOrField.index));
         }
         std::vector<C2Param*> accepted;
         for (C2Param* param : params) {
@@ -264,7 +260,7 @@ c2_status_t DolbyC2Client::Interface::configInternal(
             }
             bool isRefused = false;
             for (const C2Param::Index& index : refused) {
-                if (param->index().typeIndex() == index.typeIndex()) {
+                if (C2Param::Index(param->index()).typeIndex() == index.typeIndex()) {
                     isRefused = true;
                     break;
                 }
