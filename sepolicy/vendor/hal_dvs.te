@@ -1,0 +1,12 @@
+type hal_dvs_default, domain;
+type hal_dvs_default_exec, exec_type, file_type, vendor_file_type;
+type hal_dvs_hwservice, hwservice_manager_type;
+
+hal_server_domain(hal_dvs_default, hal_dvs)
+hal_attribute_hwservice(hal_dvs, hal_dvs_hwservice)
+
+binder_call(hal_dvs_client, hal_dvs_server)
+binder_call(hal_dvs_server, hal_dvs_client)
+init_daemon_domain(hal_dvs_default)
+
+set_prop(hal_dvs_server, vendor_dolbyv_prop)

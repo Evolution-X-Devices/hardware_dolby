@@ -27,10 +27,11 @@ AUDIO_FEATURE_ENABLED_DS2_DOLBY_DAP := true
 # SEPolicy
 BOARD_VENDOR_SEPOLICY_DIRS += $(DOLBY_PATH)/sepolicy/vendor
 
-# Framework compatibility matrix for the AIDL DMS HAL
+# Framework compatibility matrix for the Dolby HALs (DMS, Codec2, DVS)
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     $(DOLBY_PATH)/configs/compatibility_matrix_dolby.xml \
-    $(DOLBY_PATH)/configs/compatibility_matrix_dolby_c2.xml
+    $(DOLBY_PATH)/configs/compatibility_matrix_dolby_c2.xml \
+    $(DOLBY_PATH)/configs/compatibility_matrix_dolby_dvs.xml
 
 # Configs
 PRODUCT_COPY_FILES += \
@@ -126,7 +127,9 @@ PRODUCT_PACKAGES += \
 
 # Dolby Vision (AIDL Codec2 service + open-source AIDL DolbyC2Client bridge + stock marble decoders)
 PRODUCT_COPY_FILES += \
-    $(DOLBY_PATH)/proprietary/vendor/etc/dolby_vision.cfg:$(TARGET_COPY_OUT_VENDOR)/etc/dolby_vision.cfg
+    $(DOLBY_PATH)/proprietary/vendor/etc/dolby_vision.cfg:$(TARGET_COPY_OUT_VENDOR)/etc/dolby_vision.cfg \
+    $(DOLBY_PATH)/proprietary/vendor/etc/init/vendor.dolby.media.dvs-service-vision.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.dolby.media.dvs-service-vision.rc \
+    $(DOLBY_PATH)/proprietary/vendor/etc/vintf/manifest/vendor.dolby.media.dvs-service.xml:$(TARGET_COPY_OUT_VENDOR)/etc/vintf/manifest/vendor.dolby.media.dvs-service.xml
 
 PRODUCT_PACKAGES += \
     c2.dolby.avc.dec \
@@ -137,7 +140,9 @@ PRODUCT_PACKAGES += \
     c2.dolby.hevc.sec.dec \
     c2.dolby.store \
     dolbycodec2 \
+    dvs-hal-service \
     libdolbyottcameracontrol \
-    libdolbyvision
+    libdolbyvision \
+    vendor.dolby.dvs@1.0
 
 

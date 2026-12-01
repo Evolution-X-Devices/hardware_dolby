@@ -1,3 +1,8 @@
 hal_client_domain(mediacodec, hal_aidl_dms)
 get_prop(mediacodec, vendor_dolbyv_prop)
 dontaudit mediacodec { graphics_config_writable_prop zygote_config_prop }:file r_file_perms;
+hal_client_domain(mediacodec, hal_dvs)
+
+# Dolby Vision ambient light sensing
+allow mediacodec fwk_sensor_hwservice:hwservice_manager find;
+binder_call(mediacodec, system_server)

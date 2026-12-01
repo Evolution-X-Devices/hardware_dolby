@@ -130,7 +130,8 @@ GraphicBuffer with the new size) and `libdolbyottcameracontrol`, 64-bit only.
 declares `c2.dolby.decoder.{hevc,avc}{,.secure}`. There is no encoder.
 
 `media.c2.hal.selection=aidl` on 6.6 makes `Codec2Client` list AIDL stores only,
-so the stock HIDL client and services are replaced by two small pieces:
+so the stock HIDL client and services are replaced by two small pieces, and
+one HIDL service is added back:
 
 - `c2.dolby.client` (`vision/DolbyC2Client.cpp`) is rebuilt from source on
   `android.hardware.media.c2-V1-ndk` and `libstagefright_aidl_bufferpool2`. It
@@ -146,6 +147,16 @@ so the stock HIDL client and services are replaced by two small pieces:
   store. It keeps vndbinder active for the EGL and gralloc clients inside
   `libdolbyvision`.
 
+The third piece is the standalone `dvs-hal-service`, with its interface library
+`vendor.dolby.dvs@1.0` and the matching init rc and vintf manifest. It serves
+HIDL `vendor.dolby.dvs@1.0::IDvs/dvs-hal-service`, the interface whose client
+stubs are built into `libdolbyvision`, and keeps the Dolby Vision session count
+and mode (`persist.vendor.dolbyv.mode`). It is not on stock marble; the blobs
+come from the Motorola Dolby Vision stack. Its clients are `mediacodec`, the
+graphics composer, `surfaceflinger`, `mediaserver`, `system_server`,
+`platform_app` and `platform_app_36` (`hal_dvs`, `hwservice_contexts`). The
+instance is declared optional in `compatibility_matrix_dolby_dvs.xml`.
+
 Device wiring, in addition to the audio steps below:
 - `TARGET_INCLUDES_DolbyVision := true`
 - `media.c2.hal.selection=aidl`
@@ -158,7 +169,7 @@ Device wiring, in addition to the audio steps below:
 Debugging:
 
 ```
-logcat -s dolbycodec2 DolbyC2Client C2DolbyHevcDec QC2V4l2Codec QC2Interface
+logcat -s dolbycodec2 dvs-hal-service DolbyC2Client C2DolbyHevcDec QC2V4l2Codec QC2Interface
 dumpsys media.codec | grep -i dolby
 ```
 
@@ -203,8 +214,9 @@ References
 - https://github.com/emerald-crdroid13/android_device_xiaomi_emerald (crdroid-17)
 - https://github.com/gm-stuffs/redmi_marble_dump (Dolby Vision blobs, marble stock)
 - https://github.com/tgiraud2007/hardware_dolby (seventeen, AIDL Dolby Vision client and service)
+- https://github.com/ziti-resources/hardware_dolby (17, `dvs-hal-service` and the HIDL DVS sepolicy)
 
 Credits
 -------
 HELLBOY017, adithya2306, johnmart19, userariii, saku-bruh, ahnet-69,
-paulblazer15, Halcyon Project, FlamingoOS / AOSPA (app base)
+paulblazer15, swiitchOFF, Halcyon Project, FlamingoOS / AOSPA (app base)
