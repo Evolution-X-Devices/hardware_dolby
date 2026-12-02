@@ -122,12 +122,16 @@ Dolby Vision
 Optional, off by default. Set `TARGET_INCLUDES_DolbyVision := true` before
 `hardware/dolby/dolby.mk` is inherited. Everything below is behind that flag.
 
-The decoders are the marble stock Dolby Vision Codec2 libraries (HEVC and AVC,
-normal and secure): `c2.dolby.{avc.dec,avc.sec.dec,hevc.dec,hevc.sec.dec}`,
-`c2.dolby.store`, `c2.dolby.egl`, `libdolbyvision` (patched to allocate its
-GraphicBuffer with the new size) and `libdolbyottcameracontrol`, 64-bit only.
+The decoders are the marble stock Dolby Vision Codec2 libraries from
+V816.0.14.0.UMRCNXM (HEVC and AVC, normal and secure):
+`c2.dolby.{avc.dec,avc.sec.dec,hevc.dec,hevc.sec.dec}`, `c2.dolby.store`,
+`c2.dolby.egl`, `libdolbyvision` (patched to allocate its GraphicBuffer with the
+new size, `mov w0, #0x100` -> `#0xd30` at 0x35500) and
+`libdolbyottcameracontrol`, 64-bit only.
 `dolby_vision.cfg` is marble's (Tmax 900) and `media_codecs_dolby_vision.xml`
-declares `c2.dolby.decoder.{hevc,avc}{,.secure}`. There is no encoder.
+declares `c2.dolby.decoder.{hevc,avc}{,.secure}`. The store also loads the
+`c2.dolby.hevc.enc` encoder from the same firmware and aborts when it is
+missing, so it is shipped, though no codec list declares it.
 
 `media.c2.hal.selection=aidl` on 6.6 makes `Codec2Client` list AIDL stores only,
 so the stock HIDL client and services are replaced by two small pieces, and

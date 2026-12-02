@@ -40,10 +40,6 @@ PRODUCT_COPY_FILES += \
     $(DOLBY_PATH)/configs/media_codecs_dolby_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby_audio.xml \
     $(DOLBY_PATH)/configs/media_codecs_dolby_vision.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby_vision.xml
 
-# Dolby VNDK libs
-PRODUCT_PACKAGES += \
-    libstagefright_foundation-v33
-
 PRODUCT_PACKAGES += \
     libshim_dolby
 
@@ -125,7 +121,8 @@ PRODUCT_PACKAGES += \
     libswgamedapaidl \
     libswspatializeraidl
 
-# Dolby Vision (AIDL Codec2 service + open-source AIDL DolbyC2Client bridge + stock marble decoders)
+# Dolby Vision (AIDL Codec2 service + open-source AIDL DolbyC2Client bridge + stock marble
+# OS3.0.4.0.VMRMIXM decoders)
 PRODUCT_COPY_FILES += \
     $(DOLBY_PATH)/proprietary/vendor/etc/dolby_vision.cfg:$(TARGET_COPY_OUT_VENDOR)/etc/dolby_vision.cfg \
     $(DOLBY_PATH)/proprietary/vendor/etc/init/vendor.dolby.media.dvs-service-vision.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.dolby.media.dvs-service-vision.rc \
@@ -137,6 +134,7 @@ PRODUCT_PACKAGES += \
     c2.dolby.client \
     c2.dolby.egl \
     c2.dolby.hevc.dec \
+    c2.dolby.hevc.enc \
     c2.dolby.hevc.sec.dec \
     c2.dolby.store \
     dolbycodec2 \
