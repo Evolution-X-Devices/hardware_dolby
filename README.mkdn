@@ -57,10 +57,24 @@ It processes on the CPU and needs no DSP or GEF support.
   (a single `dd_data` symbol that nothing in this stack links), which is not
   taken.
 
-Binary fixes applied to the pdx256 `libswdapaidl.so` / `libswgamedapaidl.so`:
-- `DlbGenClass2::propIsMatched()` forced true (`mov w0, w19` -> `mov w0, #1`).
-  Same patch as vendor_sony_dolby 5dd32bc, same offsets
-  (`0x2a81fc` / `0x2982a4`).
+Binary fixes. The effect libraries run Sony's device check
+(`dolby::DlbGenClass2::check()`: ro.product.brand / manufacturer /
+vendor_dlkm model and name against Sony pdx256) and pass the result to
+`Dap2Process`. When it fails, Dap2Process clears every feature enable in
+init() and setParam(): profiles, the dialogue enhancer, volume leveler and
+virtualizers do nothing, while the GEQ still applies. (The earlier
+`propIsMatched` note here was wrong: that patch was never in the shipped
+blob, which was the unpatched pdx256 file, SHA256 93b4dc3a...)
+
+- `libswdapaidl.so`: `proprietary/patch-libswdapaidl.py`, taken unchanged
+  from Evolution-X-Devices/hardware_dolby (cnb-aidl, Joey): `and w3, w21, #1`
+  -> `mov w3, #1` at 0x2786bc, and the descriptor type changed to SL_IID_DAP
+  (46d279d9-...) so AudioFlinger does not suspend the global DAP while music
+  plays. Output SHA256 57b903b2..., identical to Evolution-X's blob.
+- `libswgamedapaidl.so`: the same check bypass at 0x27728c.
+  SHA256 be938aa8...
+- `libswspatializeraidl.so`: the same check bypass at 0x27c4fc, on top of the
+  vtable fix below. SHA256 c0840fcf...
 
 Binary fix applied to the pdx256 `libswspatializeraidl.so`: it was linked against a
 `dolby::IDmsHal` with one virtual method fewer than the shipped `libdmshal`, so each of its DMS
