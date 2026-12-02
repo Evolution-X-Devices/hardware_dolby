@@ -5,8 +5,16 @@
 -->
 <resources>
 
+    <!-- Expressive UI -->
+    <string name="dolby_credits">製作人員</string>
+    <string name="dolby_more_options">更多選項</string>
+    <string name="dolby_save_preset">儲存預設值</string>
+    <string name="dolby_equalizer_summary">逐一調整各頻率的音效</string>
+    <string name="dolby_advanced_summary">微調音效，打造喜愛的聆聽體驗</string>
+
     <!-- Dolby Atmos -->
     <string name="dolby_title">Dolby Atmos</string>
+    <string name="dolby_summary">體驗身歷其境的音效</string>
     <string name="dolby_enable">使用 Dolby Atmos</string>
     <string name="dolby_profile_title">選擇設定檔</string>
     <string name="dolby_preset">等化器</string>
@@ -18,6 +26,10 @@
     <string name="dolby_max">最大</string>
     <string name="dolby_unknown">未知</string>
     <string name="dolby_on_with_profile">開啟（%1$s）</string>
+
+    <!-- Quick settings tile state; read aloud by screen readers -->
+    <string name="dolby_tile_state_on">開啟</string>
+    <string name="dolby_tile_state_off">關閉</string>
     <string name="dolby_category_settings">音訊調校</string>
     <string name="dolby_category_adv_settings">進階設定</string>
     <string name="dolby_adv_settings_footer">選擇其他設定檔以顯示進階設定</string>
@@ -25,23 +37,23 @@
     <string name="dolby_bass_level">低音等級</string>
     <string name="dolby_bass_curve">低音曲線</string>
     <string name="dolby_bass_curve_balanced">平衡</string>
-    <string name="dolby_bass_curve_sub_boost">重低音</string>
-    <string name="dolby_bass_curve_punch">Punch</string>
+    <string name="dolby_bass_curve_sub_boost">超低音增強</string>
+    <string name="dolby_bass_curve_punch">強勁</string>
     <string name="dolby_treble_enhancer">高音增強</string>
     <string name="dolby_treble_level">高音等級</string>
     <string name="dolby_dialogue_enhancer">對話增強</string>
     <string name="dolby_spk_virtualizer">揚聲器環繞虛擬化</string>
     <string name="dolby_hp_virtualizer">耳機環繞虛擬化</string>
     <string name="dolby_volume_leveler">音量平衡</string>
-    <string name="dolby_bass_enhancer_summary">增強低頻音訊，使低音更深沉</string>  
+    <string name="dolby_bass_enhancer_summary">增強低頻音訊，使低音更深沉</string>
     <string name="dolby_treble_enhancer_summary">增強高頻音訊，提升高音的清晰度</string>
-    <string name="dolby_dialogue_enhancer_summary">提升人聲與語音的清晰度</string>  
-    <string name="dolby_spk_virtualizer_summary">為揚聲器建立虛擬的空間環繞音效</string>  
-    <string name="dolby_hp_virtualizer_summary">為耳機建立虛擬的空間環繞音效</string>  
-    <string name="dolby_volume_leveler_summary">平衡音量以提供一致的聆聽體驗</string>  
+    <string name="dolby_dialogue_enhancer_summary">提升人聲與語音的清晰度</string>
+    <string name="dolby_spk_virtualizer_summary">為揚聲器建立虛擬的空間環繞音效</string>
+    <string name="dolby_hp_virtualizer_summary">為耳機建立虛擬的空間環繞音效</string>
+    <string name="dolby_volume_leveler_summary">平衡音量以提供一致的聆聽體驗</string>
     <string name="dolby_connect_headphones">連接耳機</string>
     <string name="dolby_reset_all">重設設定檔</string>
-    <string name="dolby_reset_all_message">這會重設所有設定檔。</string>
+    <string name="dolby_reset_all_message">這會將所有設定檔還原為原廠預設值。</string>
     <string name="dolby_reset_all_toast">已重設所有設定檔</string>
     <string name="dolby_hp_virtualizer_dolby_strength">環繞虛擬化強度</string>
     <string name="dolby_dialogue_enhancer_dolby_strength">對話增強強度</string>
@@ -50,6 +62,7 @@
 
     <!-- Dolby profiles -->
     <string name="dolby_profile_dynamic">動態</string>
+    <string name="dolby_profile_dynamic_summary">自動配合播放內容調整音效</string>
     <string name="dolby_profile_video">電影/影片</string>
     <string name="dolby_profile_music">音樂</string>
     <string name="dolby_profile_game">遊戲</string>
@@ -101,12 +114,25 @@
     <string name="locked">已鎖定</string>
     <string name="band_configuration">頻段配置</string>
     <string name="choose_equalizer_precision">選擇等化器精確度：頻段越多 = 控制越精細</string>
+    <string name="band_tuner">頻段微調</string>
+    <string name="band_tuner_desc">逐一切換頻段，以 0.1 dB 為單位微調增益</string>
+    <string name="band_tuner_position">第 %1$d 個頻段，共 %2$d 個</string>
+    <string name="band_tuner_label">頻段 %1$d · %2$s</string>
+    <string name="band_tuner_previous">上一個頻段</string>
+    <string name="band_tuner_next">下一個頻段</string>
+    <string name="band_tuner_decrement">−0.1 dB</string>
+    <string name="band_tuner_reset">0 dB</string>
+    <string name="band_tuner_increment">+0.1 dB</string>
 
     <!-- Dolby intelligent EQ -->
     <string name="dolby_ieq">智慧等化器</string>
     <string name="dolby_balanced">平衡</string>
     <string name="dolby_warm">溫潤</string>
     <string name="dolby_detailed">細膩</string>
+    <string name="dolby_ieq_off_summary">使用目前的設定檔，並關閉智慧等化器。</string>
+    <string name="dolby_ieq_detailed_summary">凸顯細微的聲音細節，讓音效更清晰。</string>
+    <string name="dolby_ieq_balanced_summary">讓低音、中音與高音保持平衡。</string>
+    <string name="dolby_ieq_warm_summary">讓聲音更柔和、溫暖。</string>
 
     <!-- Per-App Audio Profiles -->
     <string name="app_profiles_title">個別應用程式音訊設定檔</string>
@@ -171,4 +197,50 @@
     <string name="dolby_mid_enhancer">中音增強</string>
     <string name="dolby_mid_level">中音等級</string>
     <string name="dolby_mid_enhancer_summary">增強中頻音訊，提升人聲與樂器的清晰度</string>
+
+    <!-- Per-device state memory -->
+    <string name="device_state_memory_title">記住各裝置的音效設定</string>
+    <string name="device_state_memory_summary">分別記住每個音訊裝置（耳機、揚聲器、藍牙裝置）的 Dolby 設定</string>
+    <string name="device_state_memory_conflict_toast">已停用個別應用程式設定檔，因為無法與裝置音效記憶功能同時使用</string>
+    <string name="device_state_memory_conflict_summary">⚠ 裝置音效記憶功能開啟時，無法同時使用這項功能</string>
+    <string name="app_profile_conflict_toast">已停用裝置音效記憶功能，因為無法與個別應用程式設定檔同時使用</string>
+    <string name="app_profile_conflict_summary">⚠ 個別應用程式設定檔開啟時，無法同時使用這項功能</string>
+    <string name="device_state_memory_section_title">音訊裝置設定記憶</string>
+
+    <!-- AutoEQ Profile -->
+    <string name="dolby_autoeq_title">套用 AutoEQ 設定檔</string>
+    <string name="dolby_autoeq_applied">已為 %1$s 套用 AutoEQ</string>
+    <string name="dolby_autoeq_preset_name">AutoEQ：%1$s</string>
+    <string name="dolby_autoeq_search_hint">搜尋超過 8,000 個設定檔…</string>
+    <string name="dolby_autoeq_currently_applied">目前套用的設定檔</string>
+    <string name="dolby_autoeq_clear">清除搜尋內容</string>
+    <string name="dolby_autoeq_search">搜尋</string>
+    <string name="dolby_autoeq_active">使用中的設定檔</string>
+    <string name="dolby_autoeq_selected">已選取的設定檔</string>
+    <string name="dolby_autoeq_no_results">找不到相符的耳機設定檔</string>
+    <string name="dolby_autoeq_results_count">%1$d 個設定檔</string>
+
+    <!-- Expressive UI Additions -->
+    <string name="dolby_output_speaker">揚聲器</string>
+    <string name="dolby_output_headphones">耳機</string>
+    <string name="dolby_disabled_title">Dolby Atmos 已關閉</string>
+    <string name="dolby_disabled_advanced_summary">開啟 Dolby Atmos，即可調整音效、音量平衡與空間音效。</string>
+    <string name="dolby_enable_action">開啟 Dolby Atmos</string>
+    <string name="dolby_surround_virtualizer">虛擬環繞音效</string>
+    <string name="dolby_back">返回</string>
+    <string name="dolby_refresh">重新整理</string>
+    <string name="dolby_close">關閉</string>
+    <string name="dolby_eq_view_curve">曲線</string>
+    <string name="dolby_eq_view_sliders">滑桿</string>
+    <string name="dolby_eq_readonly_title">頻率響應（唯讀）</string>
+    <string name="dolby_eq_drag_hint">拖曳控制點以調整增益（±15 dB）</string>
+    <string name="dolby_eq_readonly_hint">切換頻段模式或選擇相容的預設值，即可編輯曲線</string>
+    <string name="dolby_eq_switch_to_mode">切換至 %1$s</string>
+    <string name="dolby_eq_bands_count">%1$d 個頻段</string>
+    <string name="app_profiles_filter_all">全部（%1$d）</string>
+    <string name="app_profiles_filter_assigned">已指定（%1$d）</string>
+    <string name="app_profiles_subtitle">為每個應用程式自動調整音訊設定檔</string>
+    <string name="import_export_subtitle">備份、分享或還原自訂等化器預設值</string>
+    <string name="import_export_empty_title">目前沒有自訂預設值</string>
+    <string name="import_export_empty_desc">在等化器中儲存曲線，或匯入預設值檔案，即可在這裡管理。</string>
 </resources>

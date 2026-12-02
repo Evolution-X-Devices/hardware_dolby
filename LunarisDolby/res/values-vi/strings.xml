@@ -5,6 +5,13 @@
 -->
 <resources>
 
+    <!-- Expressive UI -->
+    <string name="dolby_credits">Người đóng góp</string>
+    <string name="dolby_more_options">Tùy chọn khác</string>
+    <string name="dolby_save_preset">Lưu cài đặt sẵn</string>
+    <string name="dolby_equalizer_summary">Điều chỉnh âm thanh theo từng tần số</string>
+    <string name="dolby_advanced_summary">Tinh chỉnh từng chi tiết âm thanh theo ý bạn</string>
+
     <!-- Dolby Atmos -->
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_summary">Trải nghiệm âm thanh sống động</string>
@@ -19,6 +26,10 @@
     <string name="dolby_max">Tối đa</string>
     <string name="dolby_unknown">Không xác định</string>
     <string name="dolby_on_with_profile">Bật (%1$s)</string>
+
+    <!-- Quick settings tile state; read aloud by screen readers -->
+    <string name="dolby_tile_state_on">Bật</string>
+    <string name="dolby_tile_state_off">Tắt</string>
     <string name="dolby_category_settings">Tinh chỉnh âm thanh</string>
     <string name="dolby_category_adv_settings">Cài đặt nâng cao</string>
     <string name="dolby_adv_settings_footer">Chọn một cấu hình khác để hiển thị các cài đặt nâng cao.</string>
@@ -50,7 +61,8 @@
     <string name="loading">Đang tải...</string>
 
     <!-- Dolby profiles -->
-    <string name="dolby_profile_dynamic">Năng động</string>
+    <string name="dolby_profile_dynamic">Linh hoạt</string>
+    <string name="dolby_profile_dynamic_summary">Tự động điều chỉnh theo âm thanh đang phát</string>
     <string name="dolby_profile_video">Phim/Video</string>
     <string name="dolby_profile_music">Âm nhạc</string>
     <string name="dolby_profile_game">Trò chơi</string>
@@ -117,6 +129,10 @@
     <string name="dolby_balanced">Cân bằng</string>
     <string name="dolby_warm">Ấm</string>
     <string name="dolby_detailed">Chi tiết</string>
+    <string name="dolby_ieq_off_summary">Dùng cấu hình hiện tại mà không bật bộ cân bằng thông minh.</string>
+    <string name="dolby_ieq_detailed_summary">Làm nổi bật các chi tiết nhỏ để âm thanh rõ nét hơn.</string>
+    <string name="dolby_ieq_balanced_summary">Giữ cân bằng giữa âm trầm, âm trung và âm cao.</string>
+    <string name="dolby_ieq_warm_summary">Cho âm thanh dịu và ấm hơn.</string>
 
     <!-- Per-App Audio Profiles -->
     <string name="app_profiles_title">Cấu hình âm thanh theo ứng dụng</string>
@@ -201,5 +217,30 @@
     <string name="dolby_autoeq_search">Tìm kiếm</string>
     <string name="dolby_autoeq_active">Cấu hình đang hoạt động</string>
     <string name="dolby_autoeq_selected">Cấu hình đã chọn</string>
+    <string name="dolby_autoeq_no_results">Không tìm thấy cấu hình tai nghe phù hợp</string>
+    <string name="dolby_autoeq_results_count">%1$d cấu hình</string>
 
+    <!-- Expressive UI Additions -->
+    <string name="dolby_output_speaker">Loa</string>
+    <string name="dolby_output_headphones">Tai nghe</string>
+    <string name="dolby_disabled_title">Dolby Atmos đang tắt</string>
+    <string name="dolby_disabled_advanced_summary">Bật Dolby Atmos để tùy chỉnh âm thanh, bộ cân bằng âm lượng và âm thanh không gian.</string>
+    <string name="dolby_enable_action">Bật Dolby Atmos</string>
+    <string name="dolby_surround_virtualizer">Âm thanh vòm ảo</string>
+    <string name="dolby_back">Quay lại</string>
+    <string name="dolby_refresh">Làm mới</string>
+    <string name="dolby_close">Đóng</string>
+    <string name="dolby_eq_view_curve">Đường cong</string>
+    <string name="dolby_eq_view_sliders">Thanh trượt</string>
+    <string name="dolby_eq_readonly_title">Đáp tuyến tần số (chỉ đọc)</string>
+    <string name="dolby_eq_drag_hint">Kéo các điểm trên đường cong để chỉnh độ khuếch đại (±15 dB)</string>
+    <string name="dolby_eq_readonly_hint">Chuyển chế độ dải tần hoặc chọn cài đặt sẵn tương thích để chỉnh sửa</string>
+    <string name="dolby_eq_switch_to_mode">Chuyển sang %1$s</string>
+    <string name="dolby_eq_bands_count">%1$d dải tần</string>
+    <string name="app_profiles_filter_all">Tất cả (%1$d)</string>
+    <string name="app_profiles_filter_assigned">Đã gán (%1$d)</string>
+    <string name="app_profiles_subtitle">Tự động điều chỉnh cấu hình âm thanh cho từng ứng dụng</string>
+    <string name="import_export_subtitle">Sao lưu, chia sẻ hoặc khôi phục cài đặt sẵn tùy chỉnh của bộ cân bằng</string>
+    <string name="import_export_empty_title">Chưa có cài đặt sẵn tùy chỉnh</string>
+    <string name="import_export_empty_desc">Lưu đường cong trong bộ cân bằng hoặc nhập tệp cài đặt sẵn để quản lý tại đây.</string>
 </resources>

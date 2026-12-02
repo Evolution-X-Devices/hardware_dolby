@@ -5,8 +5,16 @@
 -->
 <resources>
 
+    <!-- Expressive UI -->
+    <string name="dolby_credits">Twórcy</string>
+    <string name="dolby_more_options">Więcej opcji</string>
+    <string name="dolby_save_preset">Zapisz preset</string>
+    <string name="dolby_equalizer_summary">Dostosuj brzmienie każdej częstotliwości</string>
+    <string name="dolby_advanced_summary">Dopasuj szczegóły brzmienia do swoich upodobań</string>
+
     <!-- Dolby Atmos -->
     <string name="dolby_title">Dolby Atmos</string>
+    <string name="dolby_summary">Poczuj, jak otacza Cię dźwięk</string>
     <string name="dolby_enable">Użyj Dolby Atmos</string>
     <string name="dolby_profile_title">Wybierz profil</string>
     <string name="dolby_preset">Korektor</string>
@@ -18,6 +26,10 @@
     <string name="dolby_max">Maksymalny</string>
     <string name="dolby_unknown">Nieznany</string>
     <string name="dolby_on_with_profile">Włączone (%1$s)</string>
+
+    <!-- Quick settings tile state; read aloud by screen readers -->
+    <string name="dolby_tile_state_on">Włączone</string>
+    <string name="dolby_tile_state_off">Wyłączone</string>
     <string name="dolby_category_settings">Dostrajanie dźwięku</string>
     <string name="dolby_category_adv_settings">Ustawienia zaawansowane</string>
     <string name="dolby_adv_settings_footer">Wybierz inny profil, aby wyświetlić ustawienia zaawansowane.</string>
@@ -33,12 +45,12 @@
     <string name="dolby_spk_virtualizer">Wirtualizacja dźwięku przestrzennego (głośniki)</string>
     <string name="dolby_hp_virtualizer">Wirtualizacja dźwięku przestrzennego (słuchawki)</string>
     <string name="dolby_volume_leveler">Wyrównanie głośności</string>
-    <string name="dolby_bass_enhancer_summary">Wzmacnia niskie częstotliwości, zapewniając głębszy bas</string>  
+    <string name="dolby_bass_enhancer_summary">Wzmacnia niskie częstotliwości, zapewniając głębszy bas</string>
     <string name="dolby_treble_enhancer_summary">Wzmacnia wysokie częstotliwości dla wyraźniejszych tonów wysokich</string>
-    <string name="dolby_dialogue_enhancer_summary">Poprawia wyrazistość głosu i mowy</string>  
-    <string name="dolby_spk_virtualizer_summary">Tworzy wirtualny dźwięk przestrzenny na głośnikach</string>  
-    <string name="dolby_hp_virtualizer_summary">Tworzy wirtualny dźwięk przestrzenny w słuchawkach</string>  
-    <string name="dolby_volume_leveler_summary">Wyrównuje poziom głośności dla spójnego odsłuchu</string>  
+    <string name="dolby_dialogue_enhancer_summary">Poprawia wyrazistość głosu i mowy</string>
+    <string name="dolby_spk_virtualizer_summary">Tworzy wirtualny dźwięk przestrzenny na głośnikach</string>
+    <string name="dolby_hp_virtualizer_summary">Tworzy wirtualny dźwięk przestrzenny w słuchawkach</string>
+    <string name="dolby_volume_leveler_summary">Wyrównuje poziom głośności dla spójnego odsłuchu</string>
     <string name="dolby_connect_headphones">Podłącz słuchawki</string>
     <string name="dolby_reset_all">Resetuj profile</string>
     <string name="dolby_reset_all_message">Spowoduje to przywrócenie wszystkich profili do ustawień fabrycznych.</string>
@@ -47,10 +59,10 @@
     <string name="dolby_dialogue_enhancer_dolby_strength">Siła wzmocnienia dialogów</string>
     <string name="dolby_notification_listener_label">Usługa Dolby Atmos</string>
     <string name="loading">Ładowanie...</string>
-    <string name="dolby_read_only">Tylko do odczytu</string>
 
     <!-- Dolby profiles -->
     <string name="dolby_profile_dynamic">Dynamiczny</string>
+    <string name="dolby_profile_dynamic_summary">Automatycznie dostosowuje się do odtwarzanego dźwięku</string>
     <string name="dolby_profile_video">Film/Wideo</string>
     <string name="dolby_profile_music">Muzyka</string>
     <string name="dolby_profile_game">Gra</string>
@@ -102,12 +114,25 @@
     <string name="locked">Zablokowane</string>
     <string name="band_configuration">Konfiguracja pasm</string>
     <string name="choose_equalizer_precision">Wybierz precyzję korektora: więcej pasm = dokładniejsza kontrola</string>
+    <string name="band_tuner">Dostrajanie pasm</string>
+    <string name="band_tuner_desc">Przechodź między pasmami i reguluj wzmocnienie co 0,1 dB</string>
+    <string name="band_tuner_position">Pasmo %1$d z %2$d</string>
+    <string name="band_tuner_label">Pasmo %1$d · %2$s</string>
+    <string name="band_tuner_previous">Poprzednie pasmo</string>
+    <string name="band_tuner_next">Następne pasmo</string>
+    <string name="band_tuner_decrement">−0,1 dB</string>
+    <string name="band_tuner_reset">0 dB</string>
+    <string name="band_tuner_increment">+0,1 dB</string>
 
     <!-- Dolby intelligent EQ -->
     <string name="dolby_ieq">Inteligentny korektor</string>
     <string name="dolby_balanced">Zrównoważony</string>
     <string name="dolby_warm">Ciepły</string>
     <string name="dolby_detailed">Szczegółowy</string>
+    <string name="dolby_ieq_off_summary">Użyj bieżącego profilu bez inteligentnego korektora.</string>
+    <string name="dolby_ieq_detailed_summary">Wydobądź subtelne detale i popraw wyrazistość dźwięku.</string>
+    <string name="dolby_ieq_balanced_summary">Zachowaj równowagę między niskimi, średnimi i wysokimi tonami.</string>
+    <string name="dolby_ieq_warm_summary">Nadaj brzmieniu łagodniejszy, cieplejszy charakter.</string>
 
     <!-- Per-App Audio Profiles -->
     <string name="app_profiles_title">Profile dźwięku dla aplikacji</string>
@@ -119,8 +144,8 @@
     <string name="app_profiles_clear_all_message">Spowoduje to usunięcie wszystkich przypisań profili dla aplikacji. Aplikacje będą używać profilu domyślnego.</string>
     <string name="app_profiles_manage">Zarządzaj profilami aplikacji</string>
     <string name="app_profiles_default">Domyślny</string>
-    <string name="app_profiles_assigned">Przypisany: %1$s</string>
-    <string name="app_profiles_headphone_only">Tylko tryb słuchawki/BT</string>
+    <string name="app_profiles_assigned">Przypisany profil: %1$s</string>
+    <string name="app_profiles_headphone_only">Tylko słuchawki lub Bluetooth</string>
     <string name="app_profiles_headphone_only_description">Profile będą przełączane tylko po podłączeniu słuchawek lub urządzenia Bluetooth</string>
     <string name="app_profiles_permission_required">Wymagane uprawnienie</string>
     <string name="app_profiles_permission_required_details">Aby automatycznie przełączać profile w zależności od aktywnej aplikacji, przyznaj uprawnienie dostępu do danych o użyciu na następnym ekranie.</string>
@@ -148,9 +173,9 @@
 
     <!-- Notification Access -->
     <string name="notification_access_required">Wymagany dostęp do powiadomień</string>
-    <string name="notification_access_required_desc">Włącz dostęp do powiadomień, aby Dolby Atmos działał w tle i umożliwić automatyczne przełączanie profili.</string>
+    <string name="notification_access_required_desc">Włącz dostęp do powiadomień, aby umożliwić działanie Dolby Atmos w tle i automatyczne przełączanie profili.</string>
     <string name="enable_notification_access">Włącz dostęp do powiadomień</string>
-    <string name="enable_notification_access_desc">Włącz dostęp do powiadomień, aby Dolby Atmos działał w tle i umożliwić automatyczne przełączanie profili.</string>
+    <string name="enable_notification_access_desc">Włącz dostęp do powiadomień, aby umożliwić działanie Dolby Atmos w tle i automatyczne przełączanie profili.</string>
     <string name="notification_access_permission_details">To uprawnienie pozwala Dolby Atmos na:\n\n• Ciągłe działanie w tle\n• Automatyczne przełączanie profili dźwięku\n• Monitorowanie aplikacji na pierwszym planie\n\nTwoje powiadomienia nie będą odczytywane ani modyfikowane.</string>
     <string name="open_settings">Otwórz ustawienia</string>
     <string name="cancel">Anuluj</string>
@@ -165,7 +190,7 @@
     <string name="your_custom_presets">Twoje niestandardowe presety</string>
     <string name="processing">Przetwarzanie...</string>
     <string name="batch_export">Eksport wsadowy</string>
-    <string name="batch_export_description">Wyeksportować wszystkie %1$s niestandardowe presety do jednego pliku?</string>
+    <string name="batch_export_description">Wyeksportować wszystkie niestandardowe presety (%1$s) do jednego pliku?</string>
     <string name="export_all">Eksportuj wszystkie</string>
 
     <!-- Dolby mid enhancer -->
@@ -176,9 +201,46 @@
     <!-- Per-device state memory -->
     <string name="device_state_memory_title">Pamięć audio dla poszczególnych urządzeń</string>
     <string name="device_state_memory_summary">Zapamiętuj ustawienia Dolby dla każdego urządzenia audio (słuchawki, głośniki, Bluetooth)</string>
-    <string name="device_state_memory_conflict_toast">Profile dla poszczególnych aplikacji wyłączone — niezgodne z pamięcią dla poszczególnych urządzeń</string>
-    <string name="device_state_memory_conflict_summary">⚠ Funkcja jest wyłączona, gdy aktywna jest pamięć dla poszczególnych urządzeń — występuje konflikt</string>
-    <string name="app_profile_conflict_toast">Wyłączono pamięć dla poszczególnych urządeń — niezgodne z profilami na aplikację</string>
-    <string name="app_profile_conflict_summary">⚠ Funkcja jest wyłączona, gdy aktywne są profile poszczególnych aplikacji — powodują one konflikt</string>
+    <string name="device_state_memory_conflict_toast">Wyłączono profile aplikacji, ponieważ nie można ich używać razem z pamięcią ustawień urządzeń</string>
+    <string name="device_state_memory_conflict_summary">⚠ Funkcja niedostępna, gdy włączona jest pamięć ustawień urządzeń</string>
+    <string name="app_profile_conflict_toast">Wyłączono pamięć ustawień urządzeń, ponieważ nie można jej używać razem z profilami aplikacji</string>
+    <string name="app_profile_conflict_summary">⚠ Funkcja niedostępna, gdy włączone są profile aplikacji</string>
     <string name="device_state_memory_section_title">Pamięć urządzenia audio</string>
+
+    <!-- AutoEQ Profile -->
+    <string name="dolby_autoeq_title">Zastosuj profil AutoEQ</string>
+    <string name="dolby_autoeq_applied">Zastosowano AutoEQ dla %1$s</string>
+    <string name="dolby_autoeq_preset_name">AutoEQ: %1$s</string>
+    <string name="dolby_autoeq_search_hint">Przeszukaj ponad 8000 profili…</string>
+    <string name="dolby_autoeq_currently_applied">Obecnie stosowany</string>
+    <string name="dolby_autoeq_clear">Wyczyść wyszukiwanie</string>
+    <string name="dolby_autoeq_search">Szukaj</string>
+    <string name="dolby_autoeq_active">Aktywny profil</string>
+    <string name="dolby_autoeq_selected">Wybrany profil</string>
+    <string name="dolby_autoeq_no_results">Nie znaleziono pasujących profili słuchawek</string>
+    <string name="dolby_autoeq_results_count">Liczba profili: %1$d</string>
+
+    <!-- Expressive UI Additions -->
+    <string name="dolby_output_speaker">Głośnik</string>
+    <string name="dolby_output_headphones">Słuchawki</string>
+    <string name="dolby_disabled_title">Dolby Atmos jest wyłączony</string>
+    <string name="dolby_disabled_advanced_summary">Włącz Dolby Atmos, aby dostosować brzmienie, wyrównanie głośności i dźwięk przestrzenny.</string>
+    <string name="dolby_enable_action">Włącz Dolby Atmos</string>
+    <string name="dolby_surround_virtualizer">Wirtualizacja dźwięku przestrzennego</string>
+    <string name="dolby_back">Wstecz</string>
+    <string name="dolby_refresh">Odśwież</string>
+    <string name="dolby_close">Zamknij</string>
+    <string name="dolby_eq_view_curve">Krzywa</string>
+    <string name="dolby_eq_view_sliders">Suwaki</string>
+    <string name="dolby_eq_readonly_title">Charakterystyka częstotliwościowa (tylko do odczytu)</string>
+    <string name="dolby_eq_drag_hint">Przeciągaj punkty krzywej, aby zmieniać wzmocnienie (±15 dB)</string>
+    <string name="dolby_eq_readonly_hint">Aby edytować krzywą, zmień tryb pasm lub wybierz zgodny preset</string>
+    <string name="dolby_eq_switch_to_mode">Przełącz na %1$s</string>
+    <string name="dolby_eq_bands_count">Liczba pasm: %1$d</string>
+    <string name="app_profiles_filter_all">Wszystkie (%1$d)</string>
+    <string name="app_profiles_filter_assigned">Z przypisanym profilem (%1$d)</string>
+    <string name="app_profiles_subtitle">Automatycznie dopasowuj profil dźwięku do każdej aplikacji</string>
+    <string name="import_export_subtitle">Twórz kopie zapasowe własnych presetów korektora, udostępniaj je lub przywracaj</string>
+    <string name="import_export_empty_title">Nie masz jeszcze własnych presetów</string>
+    <string name="import_export_empty_desc">Zapisz krzywą w korektorze lub zaimportuj plik z presetem, aby zarządzać nim w tym miejscu.</string>
 </resources>

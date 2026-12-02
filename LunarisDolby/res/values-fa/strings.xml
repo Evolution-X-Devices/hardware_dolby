@@ -5,8 +5,16 @@
 -->
 <resources>
 
+    <!-- Expressive UI -->
+    <string name="dolby_credits">دست‌اندرکاران</string>
+    <string name="dolby_more_options">گزینه‌های بیشتر</string>
+    <string name="dolby_save_preset">ذخیرهٔ پیش‌تنظیم</string>
+    <string name="dolby_equalizer_summary">صدا را در هر فرکانس جداگانه تنظیم کنید</string>
+    <string name="dolby_advanced_summary">جزئیات صدا را مطابق سلیقه‌تان تنظیم کنید</string>
+
     <!-- Dolby Atmos -->
     <string name="dolby_title">دالبی اتموس</string>
+    <string name="dolby_summary">صدایی فراگیر را تجربه کنید</string>
     <string name="dolby_enable">استفاده از دالبی اتموس</string>
     <string name="dolby_profile_title">یک پروفایل انتخاب کنید</string>
     <string name="dolby_preset">اکولایزر</string>
@@ -18,6 +26,10 @@
     <string name="dolby_max">حداکثر</string>
     <string name="dolby_unknown">نامشخص</string>
     <string name="dolby_on_with_profile">روشن (%1$s)</string>
+
+    <!-- Quick settings tile state; read aloud by screen readers -->
+    <string name="dolby_tile_state_on">روشن</string>
+    <string name="dolby_tile_state_off">خاموش</string>
     <string name="dolby_category_settings">تنظیم صدا</string>
     <string name="dolby_category_adv_settings">تنظیمات پیشرفته</string>
     <string name="dolby_adv_settings_footer">برای نمایش تنظیمات پیشرفته، پروفایل دیگری را انتخاب کنید.</string>
@@ -50,6 +62,7 @@
 
     <!-- Dolby profiles -->
     <string name="dolby_profile_dynamic">پویا</string>
+    <string name="dolby_profile_dynamic_summary">به‌طور خودکار با صدای در حال پخش سازگار می‌شود</string>
     <string name="dolby_profile_video">فیلم/ویدیو</string>
     <string name="dolby_profile_music">موسیقی</string>
     <string name="dolby_profile_game">بازی</string>
@@ -85,14 +98,14 @@
     <string name="home">خانه</string>
 
     <!-- Dolby equalizer UI -->
-    <string name="dolby_geq_slider_label_gain">افزایش</string>
+    <string name="dolby_geq_slider_label_gain">بهره</string>
     <string name="dolby_geq_preset">پیش‌تنظیم</string>
     <string name="dolby_geq_preset_name">نام پیش‌تنظیم</string>
     <string name="dolby_geq_new_preset">پیش‌تنظیم جدید</string>
     <string name="dolby_geq_rename_preset">تغییر نام پیش‌تنظیم</string>
     <string name="dolby_geq_delete_preset">حذف پیش‌تنظیم</string>
     <string name="dolby_geq_delete_preset_prompt">آیا می‌خواهید این پیش‌تنظیم را حذف کنید؟</string>
-    <string name="dolby_geq_reset_gains">بازنشانی افزایش‌ها</string>
+    <string name="dolby_geq_reset_gains">بازنشانی بهرهٔ باندها</string>
     <string name="dolby_geq_reset_gains_prompt">آیا می‌خواهید این پیش‌تنظیم را به حالت پیش‌فرض بازگردانید؟</string>
     <string name="dolby_geq_preset_name_exists">این نام پیش‌تنظیم قبلاً وجود دارد!</string>
     <string name="dolby_geq_preset_name_too_long">نام پیش‌تنظیم بیش از حد طولانی است!</string>
@@ -101,12 +114,25 @@
     <string name="locked">قفل شده</string>
     <string name="band_configuration">پیکربندی باند</string>
     <string name="choose_equalizer_precision">دقت اکولایزر را انتخاب کنید: باندهای بیشتر = کنترل دقیق‌تر</string>
+    <string name="band_tuner">تنظیم دقیق باندها</string>
+    <string name="band_tuner_desc">باندها را یکی‌یکی انتخاب کنید و بهره را در گام‌های ۰٫۱ دسی‌بل تنظیم کنید</string>
+    <string name="band_tuner_position">باند %1$d از %2$d</string>
+    <string name="band_tuner_label">باند %1$d · %2$s</string>
+    <string name="band_tuner_previous">باند قبلی</string>
+    <string name="band_tuner_next">باند بعدی</string>
+    <string name="band_tuner_decrement">‎−۰٫۱ dB</string>
+    <string name="band_tuner_reset">‎۰ dB</string>
+    <string name="band_tuner_increment">‎+۰٫۱ dB</string>
 
     <!-- Dolby intelligent EQ -->
     <string name="dolby_ieq">اکولایزر هوشمند</string>
     <string name="dolby_balanced">متعادل</string>
     <string name="dolby_warm">گرم</string>
     <string name="dolby_detailed">دقیق</string>
+    <string name="dolby_ieq_off_summary">از پروفایل فعلی بدون اکولایزر هوشمند استفاده کنید.</string>
+    <string name="dolby_ieq_detailed_summary">جزئیات ظریف صدا را برجسته‌تر و شفاف‌تر کنید.</string>
+    <string name="dolby_ieq_balanced_summary">فرکانس‌های پایین، میانی و بالا را متعادل نگه دارید.</string>
+    <string name="dolby_ieq_warm_summary">به صدا حالتی ملایم‌تر و گرم‌تر بدهید.</string>
 
     <!-- Per-App Audio Profiles -->
     <string name="app_profiles_title">پروفایل‌های صوتی هر برنامه</string>
@@ -181,14 +207,6 @@
     <string name="app_profile_conflict_summary">⚠ در حین فعال بودن پروفایل‌های هر برنامه غیرفعال است — با هم تداخل دارند</string>
     <string name="device_state_memory_section_title">حافظه دستگاه صوتی</string>
 
-    <!-- Active audio output -->
-    <string name="audio_output_active_device">خروجی صوتی فعال</string>
-    <string name="audio_output_speaker">بلندگو</string>
-    <string name="audio_output_wired">هدفون سیمی</string>
-    <string name="audio_output_bluetooth">بلوتوث</string>
-    <string name="audio_output_usb">صدای USB</string>
-    <string name="audio_output_unknown">دستگاه صوتی</string>
-
     <!-- AutoEQ Profile -->
     <string name="dolby_autoeq_title">اعمال پروفایل AutoEQ</string>
     <string name="dolby_autoeq_applied">AutoEQ برای %1$s اعمال شد</string>
@@ -199,4 +217,30 @@
     <string name="dolby_autoeq_search">جستجو</string>
     <string name="dolby_autoeq_active">پروفایل فعال</string>
     <string name="dolby_autoeq_selected">پروفایل انتخاب شده</string>
+    <string name="dolby_autoeq_no_results">هیچ پروفایل هدفونی با این جستجو مطابقت ندارد</string>
+    <string name="dolby_autoeq_results_count">%1$d پروفایل</string>
+
+    <!-- Expressive UI Additions -->
+    <string name="dolby_output_speaker">بلندگو</string>
+    <string name="dolby_output_headphones">هدفون</string>
+    <string name="dolby_disabled_title">دالبی اتموس خاموش است</string>
+    <string name="dolby_disabled_advanced_summary">برای تنظیم صدا، تراز کردن بلندی صدا و تنظیم صدای فضایی، دالبی اتموس را روشن کنید.</string>
+    <string name="dolby_enable_action">روشن کردن دالبی اتموس</string>
+    <string name="dolby_surround_virtualizer">شبیه‌ساز صدای فراگیر</string>
+    <string name="dolby_back">بازگشت</string>
+    <string name="dolby_refresh">تازه‌سازی</string>
+    <string name="dolby_close">بستن</string>
+    <string name="dolby_eq_view_curve">منحنی</string>
+    <string name="dolby_eq_view_sliders">لغزنده‌ها</string>
+    <string name="dolby_eq_readonly_title">پاسخ فرکانسی (فقط خواندنی)</string>
+    <string name="dolby_eq_drag_hint">نقطه‌های منحنی را بکشید تا بهره را تنظیم کنید (‎±۱۵ dB)</string>
+    <string name="dolby_eq_readonly_hint">برای ویرایش، حالت باند را تغییر دهید یا یک پیش‌تنظیم سازگار انتخاب کنید</string>
+    <string name="dolby_eq_switch_to_mode">تغییر به %1$s</string>
+    <string name="dolby_eq_bands_count">%1$d باند</string>
+    <string name="app_profiles_filter_all">همه (%1$d)</string>
+    <string name="app_profiles_filter_assigned">اختصاص‌یافته (%1$d)</string>
+    <string name="app_profiles_subtitle">پروفایل صوتی را برای هر برنامه به‌طور خودکار تنظیم کنید</string>
+    <string name="import_export_subtitle">از پیش‌تنظیم‌های سفارشی اکولایزر نسخهٔ پشتیبان بگیرید، آن‌ها را به اشتراک بگذارید یا بازیابی کنید</string>
+    <string name="import_export_empty_title">هنوز پیش‌تنظیم سفارشی ندارید</string>
+    <string name="import_export_empty_desc">یک منحنی در اکولایزر ذخیره کنید یا فایل پیش‌تنظیمی را وارد کنید تا بتوانید آن را اینجا مدیریت کنید.</string>
 </resources>

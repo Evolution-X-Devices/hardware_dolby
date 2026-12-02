@@ -4,6 +4,14 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+
+    <!-- Expressive UI -->
+    <string name="dolby_credits">Авторы</string>
+    <string name="dolby_more_options">Другие параметры</string>
+    <string name="dolby_save_preset">Сохранить пресет</string>
+    <string name="dolby_equalizer_summary">Настройте звучание каждой частоты</string>
+    <string name="dolby_advanced_summary">Настройте звучание в деталях</string>
+
     <!-- Dolby Atmos -->
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_summary">Окунитесь в иммерсивный звук</string>
@@ -18,6 +26,10 @@
     <string name="dolby_max">Максимум</string>
     <string name="dolby_unknown">Неизвестно</string>
     <string name="dolby_on_with_profile">Вкл (%1$s)</string>
+
+    <!-- Quick settings tile state; read aloud by screen readers -->
+    <string name="dolby_tile_state_on">Включено</string>
+    <string name="dolby_tile_state_off">Выключено</string>
     <string name="dolby_category_settings">Настройка звука</string>
     <string name="dolby_category_adv_settings">Дополнительные настройки</string>
     <string name="dolby_adv_settings_footer">Выберите другой профиль, чтобы открыть дополнительные настройки.</string>
@@ -28,7 +40,7 @@
     <string name="dolby_bass_curve_sub_boost">Глубокий</string>
     <string name="dolby_bass_curve_punch">Плотный</string>
     <string name="dolby_treble_enhancer">Усиление высоких частот</string>
-    <string name="dolby_treble_level">Яркость звучания</string>
+    <string name="dolby_treble_level">Уровень высоких частот</string>
     <string name="dolby_dialogue_enhancer">Улучшение речи</string>
     <string name="dolby_spk_virtualizer">Объёмный звук для динамиков</string>
     <string name="dolby_hp_virtualizer">Объёмный звук для наушников</string>
@@ -43,13 +55,14 @@
     <string name="dolby_reset_all">Сбросить профили</string>
     <string name="dolby_reset_all_message">Все профили будут сброшены к заводским настройкам.</string>
     <string name="dolby_reset_all_toast">Все профили успешно сброшены</string>
-    <string name="dolby_hp_virtualizer_dolby_strength">Усиление объёма</string>
-    <string name="dolby_dialogue_enhancer_dolby_strength">Усиление речи</string>
+    <string name="dolby_hp_virtualizer_dolby_strength">Интенсивность объёмного звучания</string>
+    <string name="dolby_dialogue_enhancer_dolby_strength">Интенсивность улучшения речи</string>
     <string name="dolby_notification_listener_label">Служба Dolby Atmos</string>
     <string name="loading">Загрузка…</string>
 
     <!-- Dolby profiles -->
     <string name="dolby_profile_dynamic">Динамический</string>
+    <string name="dolby_profile_dynamic_summary">Автоматически подстраивается под воспроизводимый звук</string>
     <string name="dolby_profile_video">Кино/Видео</string>
     <string name="dolby_profile_music">Музыка</string>
     <string name="dolby_profile_game">Игры</string>
@@ -101,12 +114,25 @@
     <string name="locked">Заблокировано</string>
     <string name="band_configuration">Настройка полос</string>
     <string name="choose_equalizer_precision">Выберите точность эквалайзера: больше полос — точнее настройка</string>
+    <string name="band_tuner">Точная настройка полос</string>
+    <string name="band_tuner_desc">Переходите от полосы к полосе и настраивайте усиление с шагом 0,1 дБ</string>
+    <string name="band_tuner_position">Полоса %1$d из %2$d</string>
+    <string name="band_tuner_label">Полоса %1$d · %2$s</string>
+    <string name="band_tuner_previous">Предыдущая полоса</string>
+    <string name="band_tuner_next">Следующая полоса</string>
+    <string name="band_tuner_decrement">−0,1 дБ</string>
+    <string name="band_tuner_reset">0 дБ</string>
+    <string name="band_tuner_increment">+0,1 дБ</string>
 
     <!-- Dolby intelligent EQ -->
     <string name="dolby_ieq">Интеллектуальный эквалайзер</string>
     <string name="dolby_balanced">Сбалансированный</string>
     <string name="dolby_warm">Тёплый</string>
     <string name="dolby_detailed">Детальный</string>
+    <string name="dolby_ieq_off_summary">Используйте текущий профиль без интеллектуального эквалайзера.</string>
+    <string name="dolby_ieq_detailed_summary">Подчеркните тонкие детали и сделайте звук чётче.</string>
+    <string name="dolby_ieq_balanced_summary">Сохраняйте баланс низких, средних и высоких частот.</string>
+    <string name="dolby_ieq_warm_summary">Сделайте звучание мягче и теплее.</string>
 
     <!-- Per-App Audio Profiles -->
     <string name="app_profiles_title">Профили приложений</string>
@@ -128,8 +154,8 @@
     <string name="app_profiles_no_apps_found">Приложения не найдены</string>
     <string name="app_profiles_retry">Повторить</string>
     <string name="app_profiles_change">Изменить</string>
-    <string name="app_profiles_auto_switch">Автопереключение профилей</string>
-    <string name="app_profiles_show_toasts">Показывать уведомления</string>
+    <string name="app_profiles_auto_switch">Автоматически переключать профили</string>
+    <string name="app_profiles_show_toasts">Показывать всплывающие сообщения</string>
 
     <!-- Preset Import/Export -->
     <string name="preset_import_export">Импорт и экспорт пресетов</string>
@@ -148,13 +174,13 @@
     <!-- Notification Access -->
     <string name="notification_access_required">Нужен доступ к уведомлениям</string>
     <string name="notification_access_required_desc">Разрешите доступ к уведомлениям для фоновой работы Dolby Atmos и автоматического переключения профилей.</string>
-    <string name="enable_notification_access">Разрешить доступ</string>
+    <string name="enable_notification_access">Разрешить доступ к уведомлениям</string>
     <string name="enable_notification_access_desc">Разрешите доступ к уведомлениям для фоновой работы Dolby Atmos и автоматического переключения профилей.</string>
     <string name="notification_access_permission_details">Это разрешение позволяет Dolby Atmos:\n\n• постоянно работать в фоновом режиме;\n• автоматически переключать аудиопрофили;\n• отслеживать активные приложения.\n\nВаши уведомления не читаются и не изменяются.</string>
     <string name="open_settings">Открыть настройки</string>
     <string name="cancel">Отмена</string>
 
-    <!-- import export -->
+    <!--import export -->
     <string name="import_export_presets">Импорт и экспорт пресетов</string>
     <string name="import_presets">Импортировать пресеты</string>
     <string name="import_presets_description">Импорт пресетов из файлов или буфера обмена</string>
@@ -181,7 +207,7 @@
     <string name="app_profile_conflict_summary">⚠ Недоступно, пока активны профили приложений</string>
     <string name="device_state_memory_section_title">Настройки аудиоустройств</string>
 
-    <!-- Профиль AutoEQ -->
+    <!-- AutoEQ Profile -->
     <string name="dolby_autoeq_title">Применить профиль AutoEQ</string>
     <string name="dolby_autoeq_applied">Применён профиль AutoEQ для %1$s</string>
     <string name="dolby_autoeq_preset_name">AutoEQ: %1$s</string>
@@ -191,4 +217,30 @@
     <string name="dolby_autoeq_search">Поиск</string>
     <string name="dolby_autoeq_active">Активный профиль</string>
     <string name="dolby_autoeq_selected">Выбранный профиль</string>
+    <string name="dolby_autoeq_no_results">Подходящие профили наушников не найдены</string>
+    <string name="dolby_autoeq_results_count">Профилей: %1$d</string>
+
+    <!-- Expressive UI Additions -->
+    <string name="dolby_output_speaker">Динамик</string>
+    <string name="dolby_output_headphones">Наушники</string>
+    <string name="dolby_disabled_title">Dolby Atmos выключен</string>
+    <string name="dolby_disabled_advanced_summary">Включите Dolby Atmos, чтобы настроить звучание, выравнивание громкости и пространственный звук.</string>
+    <string name="dolby_enable_action">Включить Dolby Atmos</string>
+    <string name="dolby_surround_virtualizer">Виртуальный объёмный звук</string>
+    <string name="dolby_back">Назад</string>
+    <string name="dolby_refresh">Обновить</string>
+    <string name="dolby_close">Закрыть</string>
+    <string name="dolby_eq_view_curve">Кривая</string>
+    <string name="dolby_eq_view_sliders">Ползунки</string>
+    <string name="dolby_eq_readonly_title">Частотная характеристика (только для чтения)</string>
+    <string name="dolby_eq_drag_hint">Перетаскивайте точки кривой, чтобы настроить усиление (±15 дБ)</string>
+    <string name="dolby_eq_readonly_hint">Чтобы изменить кривую, переключите режим полос или выберите совместимый пресет</string>
+    <string name="dolby_eq_switch_to_mode">Переключиться на %1$s</string>
+    <string name="dolby_eq_bands_count">Полос: %1$d</string>
+    <string name="app_profiles_filter_all">Все (%1$d)</string>
+    <string name="app_profiles_filter_assigned">С профилем (%1$d)</string>
+    <string name="app_profiles_subtitle">Автоматически подбирайте аудиопрофиль для каждого приложения</string>
+    <string name="import_export_subtitle">Создавайте резервные копии своих пресетов эквалайзера, делитесь ими или восстанавливайте их</string>
+    <string name="import_export_empty_title">Пользовательских пресетов пока нет</string>
+    <string name="import_export_empty_desc">Сохраните кривую в эквалайзере или импортируйте файл пресета, чтобы управлять им здесь.</string>
 </resources>
