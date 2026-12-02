@@ -221,6 +221,17 @@ c2_status_t DolbyC2Client::Interface::config(
     return configInternal(params, mayBlock, failures, true /* allowRetry */);
 }
 
+// Logs a param the component would not take, with its first value word.
+static void logRefusedParam(const C2Param* param) {
+    uint32_t value = 0;
+    if (param->size() >= sizeof(C2Param) + sizeof(value)) {
+        memcpy(&value, reinterpret_cast<const uint8_t*>(param) + sizeof(C2Param), sizeof(value));
+    }
+    ALOGW("Interface::config: component refused param index=0x%x value=0x%x (%u), "
+          "keeping its default",
+          static_cast<uint32_t>(param->index()), value, value);
+}
+
 c2_status_t DolbyC2Client::Interface::configInternal(
         const std::vector<C2Param*>& params,
         c2_blocking_t mayBlock,
@@ -242,6 +253,24 @@ c2_status_t DolbyC2Client::Interface::configInternal(
         return status;
     }
     status = static_cast<c2_status_t>(result.status.status);
+
+    // The QTI decoder reports "Few parameters failed to configure" but can leave
+    // the failure list empty, which leaves nothing to tell the refused params
+    // apart. Then apply the params one by one and keep the ones it takes.
+    if (status != C2_OK && result.failures.empty() && allowRetry && params.size() > 1) {
+        size_t applied = 0;
+        for (C2Param* param : params) {
+            if (!param) {
+                continue;
+            }
+            if (configInternal({param}, mayBlock, nullptr, false /* allowRetry */) == C2_OK) {
+                ++applied;
+            } else {
+                logRefusedParam(param);
+            }
+        }
+        return applied > 0 ? C2_OK : status;
+    }
 
     // The Dolby decoders hand the hardware component values it may not
     // accept, e.g. HAL_PIXEL_FORMAT_IMPLEMENTATION_DEFINED as the output
@@ -266,14 +295,7 @@ c2_status_t DolbyC2Client::Interface::configInternal(
                 }
             }
             if (isRefused) {
-                uint32_t value = 0;
-                if (param->size() >= sizeof(C2Param) + sizeof(value)) {
-                    memcpy(&value, reinterpret_cast<const uint8_t*>(param) + sizeof(C2Param),
-                           sizeof(value));
-                }
-                ALOGW("Interface::config: component refused param index=0x%x value=0x%x (%u), "
-                      "keeping its default",
-                      static_cast<uint32_t>(param->index()), value, value);
+                logRefusedParam(param);
             } else {
                 accepted.push_back(param);
             }
