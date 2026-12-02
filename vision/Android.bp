@@ -37,6 +37,21 @@ cc_library_shared {
     ],
 }
 
+cc_library_shared {
+    name: "libdolbyvision_egl_shim",
+    vendor: true,
+    compile_multilib: "64",
+
+    srcs: [
+        "EglTerminateShim.cpp",
+    ],
+
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}
+
 cc_binary {
     name: "dolbycodec2",
     vendor: true,
@@ -56,12 +71,17 @@ cc_binary {
     ],
 
     shared_libs: [
+        // First, so its eglTerminate() is the one the Dolby Vision libraries resolve.
+        "libdolbyvision_egl_shim",
         "c2.dolby.store",
         "libbinder",
         "libhidlbase",
         "liblog",
         "libutils",
     ],
+
+    // Keep the shim needed though nothing in the binary calls it.
+    ldflags: ["-Wl,--no-as-needed"],
 
     init_rc: ["vendor.dolbyvision.media.c2-service.rc"],
     vintf_fragments: ["vendor.dolbyvision.media.c2-service.xml"],
