@@ -30,15 +30,13 @@ BOARD_VENDOR_SEPOLICY_DIRS += $(DOLBY_PATH)/sepolicy/vendor
 # Framework compatibility matrix for the Dolby HALs (DMS, Codec2, DVS)
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     $(DOLBY_PATH)/configs/compatibility_matrix_dolby.xml \
-    $(DOLBY_PATH)/configs/compatibility_matrix_dolby_c2.xml \
-    $(DOLBY_PATH)/configs/compatibility_matrix_dolby_dvs.xml
+    $(DOLBY_PATH)/configs/compatibility_matrix_dolby_c2.xml
 
 # Configs
 PRODUCT_COPY_FILES += \
     $(DOLBY_PATH)/configs/dax-default.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default.xml \
     $(DOLBY_PATH)/configs/dax-default-spatializer.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default-spatializer.xml \
-    $(DOLBY_PATH)/configs/media_codecs_dolby_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby_audio.xml \
-    $(DOLBY_PATH)/configs/media_codecs_dolby_vision.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby_vision.xml
+    $(DOLBY_PATH)/configs/media_codecs_dolby_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby_audio.xml
 
 PRODUCT_PACKAGES += \
     libshim_dolby
@@ -123,7 +121,12 @@ PRODUCT_PACKAGES += \
 
 # Dolby Vision (AIDL Codec2 service + open-source AIDL DolbyC2Client bridge + stock marble
 # OS3.0.4.0.VMRMIXM decoders)
+ifeq ($(TARGET_INCLUDES_DolbyVision),true)
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
+    $(DOLBY_PATH)/configs/compatibility_matrix_dolby_dvs.xml
+
 PRODUCT_COPY_FILES += \
+    $(DOLBY_PATH)/configs/media_codecs_dolby_vision.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_dolby_vision.xml \
     $(DOLBY_PATH)/proprietary/vendor/etc/dolby_vision.cfg:$(TARGET_COPY_OUT_VENDOR)/etc/dolby_vision.cfg \
     $(DOLBY_PATH)/proprietary/vendor/etc/init/vendor.dolby.media.dvs-service-vision.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.dolby.media.dvs-service-vision.rc \
     $(DOLBY_PATH)/proprietary/vendor/etc/vintf/manifest/vendor.dolby.media.dvs-service.xml:$(TARGET_COPY_OUT_VENDOR)/etc/vintf/manifest/vendor.dolby.media.dvs-service.xml
@@ -142,5 +145,6 @@ PRODUCT_PACKAGES += \
     libdolbyottcameracontrol \
     libdolbyvision \
     vendor.dolby.dvs@1.0
+endif
 
 
