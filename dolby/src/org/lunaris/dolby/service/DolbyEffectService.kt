@@ -163,6 +163,7 @@ class DolbyEffectService : Service() {
         }
         audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
         audioManager.unregisterAudioPlaybackCallback(playbackCallback)
+        repository.close()
         handler.removeCallbacksAndMessages(null)
         Log.d(TAG, "Dolby effect service destroyed")
     }
