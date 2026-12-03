@@ -635,7 +635,8 @@ c2_status_t DolbyC2Client::createComponent(std::string name) {
         if (AIBinder_linkToDeath(state->aidlComp->asBinder().get(), state->deathRecipient.get(),
                                  weakCookie) != STATUS_OK) {
             ALOGW("createComponent(%s): AIBinder_linkToDeath failed", name.c_str());
-            delete weakCookie;
+            // libbinder_ndk invokes onBinderUnlinked(weakCookie) when linkToDeath fails;
+            // deleting weakCookie here would double-free it.
             state->deathRecipient.set(nullptr);
         }
     }
