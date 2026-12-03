@@ -129,7 +129,9 @@ V816.0.14.0.UMRCNXM (HEVC and AVC, normal and secure):
 new size, `mov w0, #0x100` -> `#0xd30` at 0x35500) and
 `libdolbyottcameracontrol`, 64-bit only.
 `dolby_vision.cfg` is marble's (Tmax 900) and `media_codecs_dolby_vision.xml`
-declares `c2.dolby.decoder.{hevc,avc}{,.secure}`. The store also loads the
+declares `c2.dolby.decoder.{hevc,avc}`. The secure decoders stay in the store
+but are left out of the codec list, as protected playback does not get through
+the client bridge yet. The store also loads the
 `c2.dolby.hevc.enc` encoder from the same firmware and aborts when it is
 missing, so it is shipped, though no codec list declares it.
 
