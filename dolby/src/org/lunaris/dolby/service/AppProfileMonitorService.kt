@@ -5,9 +5,10 @@
 
 package org.lunaris.dolby.service
 
+import android.app.ActivityManager
+import android.app.ActivityTaskManager
 import android.app.Service
-import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
+import android.app.TaskStackListener
 import android.content.Context
 import android.content.Intent
 import android.media.AudioDeviceInfo
@@ -25,7 +26,6 @@ import java.util.concurrent.atomic.AtomicReference
 
 class AppProfileMonitorService : Service() {
 
-    private val handler = Handler(Looper.getMainLooper())
     private val switchHandler = Handler(Looper.getMainLooper())
     private lateinit var appProfileManager: AppProfileManager
     private lateinit var dolbyRepository: DolbyRepository
@@ -37,12 +37,14 @@ class AppProfileMonitorService : Service() {
     private var hasOriginalProfile = false
     private var lastProfileChangeTime: Long = 0
 
-    private val checkForegroundAppRunnable = object : Runnable {
-        override fun run() {
-            checkForegroundApp()
-            if (isMonitoring) {
-                handler.postDelayed(this, CHECK_INTERVAL)
-            }
+    private val taskStackListener = object : TaskStackListener() {
+        override fun onTaskMovedToFront(taskInfo: ActivityManager.RunningTaskInfo) {
+            val pkg = taskInfo.topActivity?.packageName ?: return
+            switchHandler.post { handleForegroundPackage(pkg) }
+        }
+
+        override fun onTaskStackChanged() {
+            switchHandler.post { checkCurrentTopApp() }
         }
     }
 
@@ -91,9 +93,14 @@ class AppProfileMonitorService : Service() {
 
     private fun startMonitoring() {
         if (!isMonitoring) {
-            isMonitoring = true
-            DolbyConstants.dlog(TAG, "Started monitoring foreground app (original profile: $originalProfile)")
-            handler.post(checkForegroundAppRunnable)
+            try {
+                ActivityTaskManager.getService().registerTaskStackListener(taskStackListener)
+                isMonitoring = true
+                DolbyConstants.dlog(TAG, "Started event-driven monitoring (original profile: $originalProfile)")
+                checkCurrentTopApp()
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to register TaskStackListener", e)
+            }
         }
     }
 
@@ -103,8 +110,12 @@ class AppProfileMonitorService : Service() {
 
         if (isMonitoring) {
             isMonitoring = false
-            handler.removeCallbacks(checkForegroundAppRunnable)
-            
+            try {
+                ActivityTaskManager.getService().unregisterTaskStackListener(taskStackListener)
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to unregister TaskStackListener", e)
+            }
+
             synchronized(this) {
                 pendingSwitchRunnable?.let { switchHandler.removeCallbacks(it) }
                 pendingSwitchRunnable = null
@@ -147,18 +158,23 @@ class AppProfileMonitorService : Service() {
         }
     }
 
-    private fun checkForegroundApp() {
+    private fun checkCurrentTopApp() {
+        if (!isMonitoring) return
+        val pkg = getForegroundPackage() ?: return
+        handleForegroundPackage(pkg)
+    }
+
+    private fun handleForegroundPackage(packageName: String) {
+        if (!isMonitoring) return
         try {
             val prefs = getSharedPreferences("dolby_prefs", Context.MODE_PRIVATE)
             val headphoneOnlyMode = prefs.getBoolean("app_profile_headphone_only", false)
-            
+
             if (headphoneOnlyMode && !isHeadphoneConnected()) {
                 DolbyConstants.dlog(TAG, "Headphone-only mode enabled but no headphones connected, skipping profile switch")
                 return
             }
-            
-            val packageName = getForegroundPackage() ?: return
-            
+
             val previousPackage = lastPackageName.getAndSet(packageName)
             if (packageName == previousPackage) {
                 return
@@ -226,22 +242,12 @@ class AppProfileMonitorService : Service() {
     }
 
     private fun getForegroundPackage(): String? {
-        val usageStatsManager = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-        val currentTime = System.currentTimeMillis()
-        
-        val usageEvents = usageStatsManager.queryEvents(currentTime - 1000, currentTime)
-        val event = UsageEvents.Event()
-        
-        var lastPackage: String? = null
-        
-        while (usageEvents.hasNextEvent()) {
-            usageEvents.getNextEvent(event)
-            if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) {
-                lastPackage = event.packageName
-            }
+        return try {
+            ActivityTaskManager.getService().focusedRootTaskInfo?.topActivity?.packageName
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to query focused root task", e)
+            null
         }
-        
-        return lastPackage
     }
     
     private fun getProfileName(profile: Int): String {
@@ -277,7 +283,6 @@ class AppProfileMonitorService : Service() {
 
     companion object {
         private const val TAG = "AppProfileMonitor"
-        private const val CHECK_INTERVAL = 2000L
         private const val SWITCH_DELAY = 300L
 
         private const val PREF_MONITORING_ENABLED = "app_profile_monitoring_enabled"
