@@ -184,6 +184,8 @@ cc_prebuilt_binary {
 	prefer: true,
 	relative_install_path: "hw",
 	soc_specific: true,
+	init_rc: ["proprietary/vendor/etc/init/vendor.dolby.media.c2-default-service-dax.rc"],
+	vintf_fragments: ["proprietary/vendor/etc/vintf/manifest/vendor.dolby.media.c2-default-service-dax.xml"],
 }
 
 cc_prebuilt_library_shared {
@@ -236,6 +238,8 @@ cc_prebuilt_binary {
 	relative_install_path: "hw",
 	prefer: true,
 	soc_specific: true,
+	init_rc: ["proprietary/vendor/etc/init/dms-service.rc"],
+	vintf_fragments: ["proprietary/vendor/etc/vintf/manifest/dms-service.xml"],
 }
 
 cc_prebuilt_binary {
