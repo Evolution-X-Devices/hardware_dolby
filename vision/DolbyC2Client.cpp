@@ -613,6 +613,7 @@ c2_status_t DolbyC2Client::createComponent(std::string name) {
     status = getC2Status(transStatus, "getInterface");
     if (status != C2_OK || !aidlIntf) {
         ALOGE("createComponent(%s): getInterface failed (%d)", name.c_str(), status);
+        aidlComp->release();
         return (status != C2_OK) ? status : C2_CORRUPTED;
     }
 
@@ -621,6 +622,7 @@ c2_status_t DolbyC2Client::createComponent(std::string name) {
     status = getC2Status(transStatus, "getConfigurable");
     if (status != C2_OK || !aidlConfigurable) {
         ALOGE("createComponent(%s): getConfigurable failed (%d)", name.c_str(), status);
+        aidlComp->release();
         return (status != C2_OK) ? status : C2_CORRUPTED;
     }
 
