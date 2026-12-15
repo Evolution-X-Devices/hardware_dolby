@@ -10,6 +10,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import org.lunaris.dolby.R
 import org.lunaris.dolby.data.DolbyRepository
+import org.lunaris.dolby.service.DolbyEffectService
 
 class DolbyTileService : TileService() {
 
@@ -29,6 +30,9 @@ class DolbyTileService : TileService() {
         val repo = getRepository()
         val enabled = repo.getDolbyEnabled()
         repo.setDolbyEnabled(!enabled)
+        if (!enabled) {
+            DolbyEffectService.start(applicationContext)
+        }
         updateTile()
     }
 
