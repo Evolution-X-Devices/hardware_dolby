@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Security
@@ -107,7 +106,7 @@ fun NotificationListenerPermissionCard(
                 ) {
                     Surface(
                         modifier = Modifier.size(44.dp),
-                        shape = MaterialShapes.Cookie9Sided.toShape(),
+                        shape = MaterialShapes.SoftBurst.toShape(),
                         color = MaterialTheme.colorScheme.error
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -135,7 +134,7 @@ fun NotificationListenerPermissionCard(
                 Button(
                     onClick = { showPermissionDialog = true },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = CircleShape,
+                    shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError
@@ -196,7 +195,7 @@ fun NotificationListenerPermissionCard(
                         openNotificationListenerSettings(context)
                         showPermissionDialog = false
                     },
-                    shape = CircleShape,
+                    shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -211,7 +210,7 @@ fun NotificationListenerPermissionCard(
             dismissButton = {
                 TextButton(
                     onClick = { showPermissionDialog = false },
-                    shape = CircleShape,
+                    shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -102,7 +102,6 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -131,6 +130,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
@@ -153,6 +153,7 @@ import org.lunaris.dolby.ui.viewmodel.EqualizerViewModel
 import org.lunaris.dolby.utils.HapticFeedbackHelper
 import org.lunaris.dolby.utils.rememberHapticFeedback
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 enum class EqualizerViewMode {
     CURVE,
@@ -166,7 +167,7 @@ fun ModernEqualizerScreen(
     navController: NavController,
     bottomPadding: Dp = 0.dp,
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
     val showTitle by remember { derivedStateOf { scrollState.value > 72 } }
     val isScrolled by remember { derivedStateOf { scrollState.value > 8 } }
@@ -186,6 +187,7 @@ fun ModernEqualizerScreen(
                 actions = {
                     FilledTonalIconButton(
                         onClick = { showSaveDialog = true },
+                        shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = MaterialTheme.colorScheme.onSurface
@@ -198,6 +200,7 @@ fun ModernEqualizerScreen(
                     }
                     FilledTonalIconButton(
                         onClick = { showAutoEqDialog = true },
+                        shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = MaterialTheme.colorScheme.onSurface
@@ -211,6 +214,7 @@ fun ModernEqualizerScreen(
                     Box(modifier = Modifier.padding(end = 8.dp)) {
                         FilledTonalIconButton(
                             onClick = { showActions = true },
+                            shapes = IconButtonDefaults.shapes(),
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 contentColor = MaterialTheme.colorScheme.onSurface
@@ -455,7 +459,7 @@ private fun ModernEqualizerContent(
                     }
                     Button(
                         onClick = { viewModel.setBandMode(state.currentPreset.bandMode) },
-                        shape = CircleShape,
+                        shapes = ButtonDefaults.shapes(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.error,
                             contentColor = MaterialTheme.colorScheme.onError
@@ -589,6 +593,16 @@ private fun ViewModePill(
     modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val corner by animateDpAsState(
+        targetValue = when {
+            pressed -> 12.dp
+            isSelected -> 24.dp
+            else -> 16.dp
+        },
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "view_pill_corner"
+    )
     val bgColor by animateColorAsState(
         targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
@@ -608,7 +622,7 @@ private fun ViewModePill(
             .height(48.dp)
             .expressivePress(interactionSource, scaleDown = 0.96f)
             .semantics { role = Role.Tab },
-        shape = CircleShape,
+        shape = RoundedCornerShape(corner),
         color = bgColor,
         contentColor = fgColor
     ) {
@@ -832,7 +846,10 @@ private fun SlidersViewContent(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    itemsIndexed(state.bandGains) { index, bandGain ->
+                    itemsIndexed(
+                        state.bandGains,
+                        key = { _, bandGain -> bandGain.frequency }
+                    ) { index, bandGain ->
                         ModernEqualizerBand(
                             frequency = bandGain.frequency,
                             gain = bandGain.gain,
@@ -973,7 +990,9 @@ private fun BandTunerCard(
                     ) {
                         Text(
                             text = formatGain(sliderValue),
-                            style = MaterialTheme.typography.labelLargeEmphasized,
+                            style = MaterialTheme.typography.labelLargeEmphasized.copy(
+                                fontFeatureSettings = "tnum"
+                            ),
                             color = when {
                                 !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
                                 isNonZero -> MaterialTheme.colorScheme.onPrimaryContainer
@@ -987,7 +1006,7 @@ private fun BandTunerCard(
                 Slider(
                     value = sliderValue,
                     onValueChange = { newValue ->
-                        val step = (newValue * 10).toInt()
+                        val step = (newValue * 10f).roundToInt()
                         if (step != lastHapticStep) {
                             scope.launch {
                                 haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TEXTURE_TICK)
@@ -997,7 +1016,7 @@ private fun BandTunerCard(
                         sliderValue = newValue
                     },
                     onValueChangeFinished = {
-                        onGainChange(index, (sliderValue * 10).toInt())
+                        onGainChange(index, (sliderValue * 10f).roundToInt())
                     },
                     enabled = enabled,
                     valueRange = -15f..15f,
@@ -1006,9 +1025,9 @@ private fun BandTunerCard(
                     colors = SliderDefaults.colors(
                         thumbColor = MaterialTheme.colorScheme.primary,
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        activeTickColor = MaterialTheme.colorScheme.onPrimary,
+                        activeTickColor = Color.Transparent,
                         inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        inactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        inactiveTickColor = Color.Transparent,
                         disabledThumbColor = MaterialTheme.colorScheme.outline,
                         disabledActiveTrackColor = MaterialTheme.colorScheme.outline,
                         disabledInactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -1023,12 +1042,8 @@ private fun BandTunerCard(
                 BandAdjustButton(
                     label = stringResource(R.string.band_tuner_decrement),
                     enabled = enabled && band.gain > -150,
-                    shape = RoundedCornerShape(
-                        topStart = 24.dp,
-                        bottomStart = 24.dp,
-                        topEnd = 10.dp,
-                        bottomEnd = 10.dp
-                    ),
+                    isStart = true,
+                    isEnd = false,
                     onClick = {
                         val newGain = (band.gain - 1).coerceAtLeast(-150)
                         sliderValue = newGain / 10f
@@ -1039,7 +1054,8 @@ private fun BandTunerCard(
                 BandAdjustButton(
                     label = stringResource(R.string.band_tuner_reset),
                     enabled = enabled && band.gain != 0,
-                    shape = RoundedCornerShape(10.dp),
+                    isStart = false,
+                    isEnd = false,
                     onClick = {
                         sliderValue = 0f
                         onGainChange(index, 0)
@@ -1049,12 +1065,8 @@ private fun BandTunerCard(
                 BandAdjustButton(
                     label = stringResource(R.string.band_tuner_increment),
                     enabled = enabled && band.gain < 150,
-                    shape = RoundedCornerShape(
-                        topStart = 10.dp,
-                        bottomStart = 10.dp,
-                        topEnd = 24.dp,
-                        bottomEnd = 24.dp
-                    ),
+                    isStart = false,
+                    isEnd = true,
                     onClick = {
                         val newGain = (band.gain + 1).coerceAtMost(150)
                         sliderValue = newGain / 10f
@@ -1076,9 +1088,8 @@ private fun BandStepButton(
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    val interactionSource = remember { MutableInteractionSource() }
 
-    Surface(
+    FilledTonalIconButton(
         onClick = {
             scope.launch {
                 haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
@@ -1086,29 +1097,20 @@ private fun BandStepButton(
             onClick()
         },
         enabled = enabled,
-        interactionSource = interactionSource,
-        modifier = Modifier
-            .size(width = 48.dp, height = 42.dp)
-            .expressivePress(interactionSource, enabled = enabled, scaleDown = 0.9f),
-        shape = CircleShape,
-        color = if (enabled) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f)
-        }
+        shapes = IconButtonDefaults.shapes(),
+        modifier = Modifier.size(48.dp),
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+            disabledContentColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
+        )
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                modifier = Modifier.size(22.dp),
-                tint = if (enabled) {
-                    MaterialTheme.colorScheme.onSecondaryContainer
-                } else {
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
-                }
-            )
-        }
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(22.dp)
+        )
     }
 }
 
@@ -1116,13 +1118,33 @@ private fun BandStepButton(
 private fun BandAdjustButton(
     label: String,
     enabled: Boolean,
-    shape: RoundedCornerShape,
+    isStart: Boolean,
+    isEnd: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
     val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val startCorner by animateDpAsState(
+        targetValue = when {
+            pressed && enabled -> 14.dp
+            isStart -> 24.dp
+            else -> 10.dp
+        },
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "band_adjust_start"
+    )
+    val endCorner by animateDpAsState(
+        targetValue = when {
+            pressed && enabled -> 14.dp
+            isEnd -> 24.dp
+            else -> 10.dp
+        },
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "band_adjust_end"
+    )
 
     Surface(
         onClick = {
@@ -1136,7 +1158,12 @@ private fun BandAdjustButton(
         modifier = modifier
             .height(48.dp)
             .expressivePress(interactionSource, enabled = enabled, scaleDown = 0.94f),
-        shape = shape,
+        shape = RoundedCornerShape(
+            topStart = startCorner,
+            bottomStart = startCorner,
+            topEnd = endCorner,
+            bottomEnd = endCorner
+        ),
         color = if (enabled) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
@@ -1460,6 +1487,16 @@ fun ModernPresetSelector(
                 items(presets, key = { "${it.name}_${it.isUserDefined}_${it.bandMode.value}" }) { preset ->
                     val selected = preset.name == currentPreset.name
                     val chipInteraction = remember { MutableInteractionSource() }
+                    val chipPressed by chipInteraction.collectIsPressedAsState()
+                    val chipCorner by animateDpAsState(
+                        targetValue = when {
+                            chipPressed -> 10.dp
+                            selected -> 20.dp
+                            else -> 12.dp
+                        },
+                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                        label = "preset_chip_corner"
+                    )
                     val chipBg by animateColorAsState(
                         targetValue = if (selected) {
                             MaterialTheme.colorScheme.primary
@@ -1491,7 +1528,7 @@ fun ModernPresetSelector(
                         },
                         interactionSource = chipInteraction,
                         modifier = Modifier.expressivePress(chipInteraction, scaleDown = 0.94f),
-                        shape = CircleShape,
+                        shape = RoundedCornerShape(chipCorner),
                         color = chipBg,
                         contentColor = chipFg
                     ) {
@@ -1500,7 +1537,13 @@ fun ModernPresetSelector(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            if (preset.isUserDefined) {
+                            if (selected) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            } else if (preset.isUserDefined) {
                                 Icon(
                                     imageVector = Icons.Rounded.Person,
                                     contentDescription = null,
@@ -1556,7 +1599,9 @@ fun ModernEqualizerBand(
             val sign = if (sliderValue > 0.05f) "+" else ""
             Text(
                 text = "$sign%.1f".format(sliderValue + 0f),
-                style = MaterialTheme.typography.labelSmallEmphasized,
+                style = MaterialTheme.typography.labelSmallEmphasized.copy(
+                    fontFeatureSettings = "tnum"
+                ),
                 color = when {
                     !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
                     isNonZero -> MaterialTheme.colorScheme.onPrimaryContainer
@@ -1569,7 +1614,7 @@ fun ModernEqualizerBand(
             value = sliderValue,
             onValueChange = { newValue ->
                 if (enabled) {
-                    val intValue = (newValue * 10).toInt() / 10
+                    val intValue = newValue.roundToInt()
                     if (intValue != lastHapticValue) {
                         scope.launch {
                             haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TEXTURE_TICK)
@@ -1581,7 +1626,7 @@ fun ModernEqualizerBand(
             },
             onValueChangeFinished = {
                 if (enabled) {
-                    onGainChange((sliderValue * 10).toInt())
+                    onGainChange((sliderValue * 10f).roundToInt())
                 }
             },
             enabled = enabled,
@@ -1713,7 +1758,7 @@ private fun SavePresetDialog(
                     }
                 },
                 enabled = presetName.isNotBlank(),
-                shape = CircleShape,
+                shapes = ButtonDefaults.shapes(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
@@ -1728,7 +1773,7 @@ private fun SavePresetDialog(
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                shape = CircleShape,
+                shapes = ButtonDefaults.shapes(),
                 colors = ButtonDefaults.textButtonColors(
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1756,10 +1801,10 @@ private fun AutoEqSelectionDialog(
         viewModel.updateSearchQuery("")
     }
 
-    val searchQuery by viewModel.searchQuery.collectAsState()
-    val filteredList by viewModel.filteredAutoEqList.collectAsState()
-    val isLoading by viewModel.isSearchLoading.collectAsState()
-    val activeAutoEqId by viewModel.currentAppliedAutoEqId.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val filteredList by viewModel.filteredAutoEqList.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isSearchLoading.collectAsStateWithLifecycle()
+    val activeAutoEqId by viewModel.currentAppliedAutoEqId.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
     Dialog(
@@ -1816,6 +1861,7 @@ private fun AutoEqSelectionDialog(
                     }
                     FilledTonalIconButton(
                         onClick = onDismiss,
+                        shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = MaterialTheme.colorScheme.onSurface
@@ -1873,7 +1919,9 @@ private fun AutoEqSelectionDialog(
                 }
 
                 if (searchQuery.isEmpty() && activeAutoEqId.isNotEmpty()) {
-                    val activeEntry = filteredList.find { it.id == activeAutoEqId }
+                    val activeEntry = remember(filteredList, activeAutoEqId) {
+                        filteredList.find { it.id == activeAutoEqId }
+                    }
                     if (activeEntry != null) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
@@ -2026,7 +2074,7 @@ private fun AutoEqSelectionDialog(
                 ) {
                     FilledTonalButton(
                         onClick = onDismiss,
-                        shape = CircleShape
+                        shapes = ButtonDefaults.shapes()
                     ) {
                         Text(
                             text = stringResource(android.R.string.cancel),

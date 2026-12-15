@@ -73,6 +73,7 @@ fun InteractiveFrequencyResponseCurve(
     val scope = rememberCoroutineScope()
 
     val primaryColor = MaterialTheme.colorScheme.primary
+    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
     val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
     val secondaryColor = MaterialTheme.colorScheme.secondary
@@ -128,6 +129,10 @@ fun InteractiveFrequencyResponseCurve(
     }
     val transitionProgress = remember(bandGains.size) { Animatable(1f) }
     val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val curvePath = remember { Path() }
+    val fillPath = remember { Path() }
+    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f) }
+    val gridSteps = remember { floatArrayOf(-1f, -0.5f, 0.5f, 1f) }
 
     LaunchedEffect(bandGains) {
         if (draggedIndex == null) {
@@ -150,17 +155,6 @@ fun InteractiveFrequencyResponseCurve(
                 transitionProgress.snapTo(1f)
             }
         }
-    }
-
-    val renderedPoints = if (draggedIndex != null) {
-        dragPoints
-    } else if (fromPoints.size == targetPoints.size) {
-        val t = transitionProgress.value
-        List(targetPoints.size) { idx ->
-            fromPoints[idx] + (targetPoints[idx] - fromPoints[idx]) * t
-        }
-    } else {
-        bandGains.map { it.gain.toFloat() }
     }
 
     val shape = MaterialTheme.shapes.large
@@ -284,9 +278,8 @@ fun InteractiveFrequencyResponseCurve(
 
             val gridColor = plotInkColor.copy(alpha = 0.14f)
             val gridVerticalColor = plotInkColor.copy(alpha = 0.10f)
-            val dashEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
 
-            for (step in listOf(-1f, -0.5f, 0.5f, 1f)) {
+            for (step in gridSteps) {
                 val y = centerY - step * halfPlotH
                 drawLine(
                     color = gridColor,
@@ -304,10 +297,20 @@ fun InteractiveFrequencyResponseCurve(
                 pathEffect = dashEffect
             )
 
-            if (bandGains.size > 1 && renderedPoints.size == bandGains.size) {
-                val stepX = plotW / (bandGains.size - 1).toFloat()
+            val pointCount = bandGains.size
+            val useDrag = draggedIndex != null && dragPoints.size == pointCount
+            val useInterp = !useDrag && fromPoints.size == pointCount && targetPoints.size == pointCount
+            val t = if (useInterp) transitionProgress.value else 1f
+            fun pointGain(idx: Int): Float = when {
+                useDrag -> dragPoints[idx]
+                useInterp -> fromPoints[idx] + (targetPoints[idx] - fromPoints[idx]) * t
+                else -> bandGains[idx].gain.toFloat()
+            }
 
-                bandGains.forEachIndexed { index, _ ->
+            if (pointCount > 1) {
+                val stepX = plotW / (pointCount - 1).toFloat()
+
+                for (index in 0 until pointCount) {
                     val x = hPad + index * stepX
                     drawLine(
                         color = gridVerticalColor,
@@ -317,32 +320,30 @@ fun InteractiveFrequencyResponseCurve(
                     )
                 }
 
-                val path = Path()
-                renderedPoints.forEachIndexed { index, gain ->
+                curvePath.reset()
+                for (index in 0 until pointCount) {
                     val x = hPad + index * stepX
-                    val normalizedGain = (gain / 150f).coerceIn(-1f, 1f)
+                    val normalizedGain = (pointGain(index) / 150f).coerceIn(-1f, 1f)
                     val y = centerY - (normalizedGain * halfPlotH)
 
                     if (index == 0) {
-                        path.moveTo(x, y)
+                        curvePath.moveTo(x, y)
                     } else {
                         val prevX = hPad + (index - 1) * stepX
-                        val prevGain = renderedPoints[index - 1]
-                        val prevNormalizedGain = (prevGain / 150f).coerceIn(-1f, 1f)
+                        val prevNormalizedGain = (pointGain(index - 1) / 150f).coerceIn(-1f, 1f)
                         val prevY = centerY - (prevNormalizedGain * halfPlotH)
 
                         val cpX1 = prevX + stepX * 0.42f
                         val cpX2 = x - stepX * 0.42f
-                        path.cubicTo(cpX1, prevY, cpX2, y, x, y)
+                        curvePath.cubicTo(cpX1, prevY, cpX2, y, x, y)
                     }
                 }
 
-                val fillPath = Path().apply {
-                    addPath(path)
-                    lineTo(hPad + plotW, vPadTop + plotH)
-                    lineTo(hPad, vPadTop + plotH)
-                    close()
-                }
+                fillPath.reset()
+                fillPath.addPath(curvePath)
+                fillPath.lineTo(hPad + plotW, vPadTop + plotH)
+                fillPath.lineTo(hPad, vPadTop + plotH)
+                fillPath.close()
 
                 drawPath(
                     path = fillPath,
@@ -357,7 +358,7 @@ fun InteractiveFrequencyResponseCurve(
                 )
 
                 drawPath(
-                    path = path,
+                    path = curvePath,
                     brush = Brush.horizontalGradient(
                         colors = listOf(curveColor, tertiaryColor.takeIf { isActive } ?: curveColor, curveColor)
                     ),
@@ -368,13 +369,13 @@ fun InteractiveFrequencyResponseCurve(
                     )
                 )
 
-                renderedPoints.forEachIndexed { index, gain ->
+                for (index in 0 until pointCount) {
                     val x = hPad + index * stepX
-                    val normalizedGain = (gain / 150f).coerceIn(-1f, 1f)
+                    val normalizedGain = (pointGain(index) / 150f).coerceIn(-1f, 1f)
                     val y = centerY - (normalizedGain * halfPlotH)
 
                     val isBeingDragged = draggedIndex == index
-                    val baseRadius = if (bandGains.size >= 15) 4.5.dp.toPx() else 5.5.dp.toPx()
+                    val baseRadius = if (pointCount >= 15) 4.5.dp.toPx() else 5.5.dp.toPx()
                     val pointRadius = if (isBeingDragged) 8.dp.toPx() else baseRadius
 
                     if (isBeingDragged) {
@@ -405,7 +406,7 @@ fun InteractiveFrequencyResponseCurve(
 
                     if (isBeingDragged) {
                         drawCircle(
-                            color = Color.White,
+                            color = onPrimaryColor,
                             radius = 3.dp.toPx(),
                             center = Offset(x, y)
                         )
@@ -484,10 +485,10 @@ fun InteractiveFrequencyResponseCurve(
                 .padding(top = 10.dp)
         ) {
             val activeIdx = draggedIndex ?: 0
-            if (activeIdx in bandGains.indices && activeIdx < renderedPoints.size) {
+            if (activeIdx in bandGains.indices && activeIdx < dragPoints.size) {
                 val freq = bandGains[activeIdx].frequency
                 val freqLabel = if (freq >= 1000) "%.1f kHz".format(freq / 1000f) else "$freq Hz"
-                val gainDb = renderedPoints[activeIdx] / 10f
+                val gainDb = dragPoints[activeIdx] / 10f
                 val sign = if (gainDb > 0.05f) "+" else ""
 
                 Surface(
@@ -498,7 +499,9 @@ fun InteractiveFrequencyResponseCurve(
                 ) {
                     Text(
                         text = "$freqLabel · $sign%.1f dB".format(gainDb + 0f),
-                        style = MaterialTheme.typography.labelLargeEmphasized,
+                        style = MaterialTheme.typography.labelLargeEmphasized.copy(
+                            fontFeatureSettings = "tnum"
+                        ),
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                     )
                 }
@@ -516,6 +519,9 @@ fun CompactFrequencyResponseCurve(
     showGrid: Boolean = true
 ) {
     val plotInkColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val curvePath = remember { Path() }
+    val fillPath = remember { Path() }
+    val gridSteps = remember { floatArrayOf(-0.5f, 0.5f) }
 
     Canvas(
         modifier = modifier
@@ -536,7 +542,7 @@ fun CompactFrequencyResponseCurve(
                 end = Offset(size.width - hPad, centerY),
                 strokeWidth = 1.dp.toPx()
             )
-            for (step in listOf(-0.5f, 0.5f)) {
+            for (step in gridSteps) {
                 val y = centerY - step * halfPlotH
                 drawLine(
                     color = plotInkColor.copy(alpha = 0.14f),
@@ -548,7 +554,7 @@ fun CompactFrequencyResponseCurve(
         }
 
         if (bandGains.size > 1) {
-            val path = Path()
+            curvePath.reset()
             val stepX = plotW / (bandGains.size - 1).toFloat()
 
             bandGains.forEachIndexed { index, bandGain ->
@@ -557,23 +563,22 @@ fun CompactFrequencyResponseCurve(
                 val y = centerY - (normalizedGain * halfPlotH * 0.9f)
 
                 if (index == 0) {
-                    path.moveTo(x, y)
+                    curvePath.moveTo(x, y)
                 } else {
                     val prevX = hPad + (index - 1) * stepX
                     val prevNormalized = (bandGains[index - 1].gain / 150f).coerceIn(-1f, 1f)
                     val prevY = centerY - (prevNormalized * halfPlotH * 0.9f)
                     val cpX1 = prevX + stepX * 0.42f
                     val cpX2 = x - stepX * 0.42f
-                    path.cubicTo(cpX1, prevY, cpX2, y, x, y)
+                    curvePath.cubicTo(cpX1, prevY, cpX2, y, x, y)
                 }
             }
 
-            val fillPath = Path().apply {
-                addPath(path)
-                lineTo(hPad + plotW, size.height)
-                lineTo(hPad, size.height)
-                close()
-            }
+            fillPath.reset()
+            fillPath.addPath(curvePath)
+            fillPath.lineTo(hPad + plotW, size.height)
+            fillPath.lineTo(hPad, size.height)
+            fillPath.close()
 
             drawPath(
                 path = fillPath,
@@ -586,7 +591,7 @@ fun CompactFrequencyResponseCurve(
             )
 
             drawPath(
-                path = path,
+                path = curvePath,
                 color = curveColor,
                 style = Stroke(
                     width = 2.5.dp.toPx(),

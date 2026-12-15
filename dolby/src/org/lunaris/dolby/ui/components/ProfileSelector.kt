@@ -11,10 +11,8 @@ package org.lunaris.dolby.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -172,7 +170,7 @@ private fun ProfileTile(
     val colors = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
+    val scaleState = animateFloatAsState(
         targetValue = if (pressed) 0.96f else 1f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "profile_press",
@@ -202,6 +200,7 @@ private fun ProfileTile(
         onClick = onClick,
         modifier = modifier
             .graphicsLayer {
+                val scale = scaleState.value
                 scaleX = scale
                 scaleY = scale
             }
@@ -273,12 +272,9 @@ private fun ProfileIcon(icon: ImageVector, selected: Boolean) {
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "profile_icon_tint"
     )
-    val iconScale by animateFloatAsState(
+    val iconScaleState = animateFloatAsState(
         targetValue = if (selected) 1.06f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "profile_icon_scale"
     )
 
@@ -286,6 +282,7 @@ private fun ProfileIcon(icon: ImageVector, selected: Boolean) {
         modifier = Modifier
             .size(38.dp)
             .graphicsLayer {
+                val iconScale = iconScaleState.value
                 scaleX = iconScale
                 scaleY = iconScale
             },
@@ -304,12 +301,8 @@ private fun ProfileSelectionMark(selected: Boolean) {
     Box(Modifier.size(22.dp), contentAlignment = Alignment.Center) {
         AnimatedVisibility(
             visible = selected,
-            enter = scaleIn(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMedium
-                )
-            ) + fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+            enter = scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()) +
+                fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
             exit = scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) +
                 fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
         ) {

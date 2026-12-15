@@ -51,7 +51,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -61,6 +60,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import org.lunaris.dolby.R
 import org.lunaris.dolby.domain.models.DolbyUiState
@@ -75,6 +75,7 @@ import org.lunaris.dolby.ui.components.ModernSettingSwitch
 import org.lunaris.dolby.ui.components.ModernSettingsCard
 import org.lunaris.dolby.ui.components.groupedCardShape
 import org.lunaris.dolby.ui.viewmodel.DolbyViewModel
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -83,7 +84,7 @@ fun ModernAdvancedSettingsScreen(
     navController: NavController,
     bottomPadding: Dp = 0.dp,
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val showTitle by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val isScrolled by remember {
@@ -172,7 +173,7 @@ private fun ModernAdvancedSettingsContent(
         ),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        item {
+        item(key = "heading") {
             DolbyPageHeading(
                 title = stringResource(R.string.dolby_category_adv_settings),
                 subtitle = stringResource(R.string.dolby_advanced_summary),
@@ -182,7 +183,7 @@ private fun ModernAdvancedSettingsContent(
         }
 
         if (state.settings.enabled) {
-            item {
+            item(key = "enhancers") {
                 ModernSettingsCard(
                     title = stringResource(R.string.dolby_category_settings),
                     icon = Icons.Rounded.Tune
@@ -228,7 +229,7 @@ private fun ModernAdvancedSettingsContent(
                                     ModernSettingSlider(
                                         title = stringResource(R.string.dolby_bass_level),
                                         value = state.profileSettings.bassLevel,
-                                        onValueChange = { viewModel.setBassLevel(it.toInt()) },
+                                        onValueChange = { viewModel.setBassLevel(it.roundToInt()) },
                                         valueRange = 0f..100f,
                                         steps = 19,
                                         valueLabel = { "$it%" }
@@ -266,7 +267,7 @@ private fun ModernAdvancedSettingsContent(
                                     ModernSettingSlider(
                                         title = stringResource(R.string.dolby_mid_level),
                                         value = state.profileSettings.midLevel,
-                                        onValueChange = { viewModel.setMidLevel(it.toInt()) },
+                                        onValueChange = { viewModel.setMidLevel(it.roundToInt()) },
                                         valueRange = 0f..100f,
                                         steps = 19,
                                         valueLabel = { "$it%" }
@@ -304,7 +305,7 @@ private fun ModernAdvancedSettingsContent(
                                     ModernSettingSlider(
                                         title = stringResource(R.string.dolby_treble_level),
                                         value = state.profileSettings.trebleLevel,
-                                        onValueChange = { viewModel.setTrebleLevel(it.toInt()) },
+                                        onValueChange = { viewModel.setTrebleLevel(it.roundToInt()) },
                                         valueRange = 0f..100f,
                                         steps = 19,
                                         valueLabel = { "$it%" }
@@ -316,7 +317,7 @@ private fun ModernAdvancedSettingsContent(
                 }
             }
 
-            item {
+            item(key = "volume_leveler") {
                 ModernSettingsCard(
                     title = stringResource(R.string.dolby_volume_leveler),
                     icon = Icons.Rounded.VolumeDown
@@ -332,7 +333,7 @@ private fun ModernAdvancedSettingsContent(
             }
 
             if (state.settings.currentProfile != 0) {
-                item {
+                item(key = "virtualizer") {
                     ModernSettingsCard(
                         title = stringResource(R.string.dolby_surround_virtualizer),
                         icon = Icons.Rounded.SurroundSound
@@ -366,7 +367,7 @@ private fun ModernAdvancedSettingsContent(
                                     ModernSettingSlider(
                                         title = stringResource(R.string.dolby_hp_virtualizer_dolby_strength),
                                         value = state.profileSettings.stereoWideningAmount,
-                                        onValueChange = { viewModel.setStereoWidening(it.toInt()) },
+                                        onValueChange = { viewModel.setStereoWidening(it.roundToInt()) },
                                         valueRange = 4f..64f,
                                         steps = 59
                                     )
@@ -376,7 +377,7 @@ private fun ModernAdvancedSettingsContent(
                     }
                 }
 
-                item {
+                item(key = "dialogue_enhancer") {
                     ModernSettingsCard(
                         title = stringResource(R.string.dolby_dialogue_enhancer),
                         icon = Icons.Rounded.RecordVoiceOver
@@ -401,7 +402,7 @@ private fun ModernAdvancedSettingsContent(
                                 ModernSettingSlider(
                                     title = stringResource(R.string.dolby_dialogue_enhancer_dolby_strength),
                                     value = state.profileSettings.dialogueEnhancerAmount,
-                                    onValueChange = { viewModel.setDialogueEnhancerAmount(it.toInt()) },
+                                    onValueChange = { viewModel.setDialogueEnhancerAmount(it.roundToInt()) },
                                     valueRange = 1f..12f,
                                     steps = 10
                                 )
@@ -410,7 +411,7 @@ private fun ModernAdvancedSettingsContent(
                     }
                 }
             } else {
-                item {
+                item(key = "dynamic_footer") {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),
@@ -438,7 +439,7 @@ private fun ModernAdvancedSettingsContent(
                 }
             }
         } else {
-            item {
+            item(key = "disabled_state") {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.extraLarge,

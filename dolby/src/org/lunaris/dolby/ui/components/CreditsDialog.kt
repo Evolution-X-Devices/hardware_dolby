@@ -13,9 +13,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.LruCache
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -41,7 +39,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
@@ -75,7 +72,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
@@ -130,50 +126,54 @@ fun CreditsDialog(
 
     val repoUrl = "https://github.com/Pong-Development/hardware_dolby"
 
-    val mainContributors = listOf(
-        Contributor(
-            name = "Ghost",
-            githubUsername = "Ghosuto",
-            contribution = "Rewrite Dolby in Compose (Lunaris Dolby)",
-            isHighlighted = true
-        ),
-        Contributor(
-            name = "Adithya R",
-            githubUsername = "adithya2306",
-            contribution = "AOSPA Dolby Manager (Initial Code)",
-            isHighlighted = true
-        ),
-        Contributor(
-            name = "Kenway",
-            githubUsername = "kenway214",
-            contribution = "Base & Treble Changes, EQ Tuning",
-            isHighlighted = true
-        ),
-        Contributor(
-            name = "tranQuila",
-            githubUsername = "MrTopia",
-            contribution = "Adding per-device dolby state memory",
-            isHighlighted = true
-        ),
-        Contributor(
-            name = "Pablo Escobar",
-            githubUsername = "pabloescobar-reborn",
-            contribution = "AutoEQ headphone correction profiles",
-            isHighlighted = true
+    val mainContributors = remember {
+        listOf(
+            Contributor(
+                name = "Ghost",
+                githubUsername = "Ghosuto",
+                contribution = "Rewrite Dolby in Compose (Lunaris Dolby)",
+                isHighlighted = true
+            ),
+            Contributor(
+                name = "Adithya R",
+                githubUsername = "adithya2306",
+                contribution = "AOSPA Dolby Manager (Initial Code)",
+                isHighlighted = true
+            ),
+            Contributor(
+                name = "Kenway",
+                githubUsername = "kenway214",
+                contribution = "Base & Treble Changes, EQ Tuning",
+                isHighlighted = true
+            ),
+            Contributor(
+                name = "tranQuila",
+                githubUsername = "MrTopia",
+                contribution = "Adding per-device dolby state memory",
+                isHighlighted = true
+            ),
+            Contributor(
+                name = "Pablo Escobar",
+                githubUsername = "pabloescobar-reborn",
+                contribution = "AutoEQ headphone correction profiles",
+                isHighlighted = true
+            )
         )
-    )
+    }
 
-    val translationEntries = listOf(
-        translation("Spanish (Spain)", t("sm6150-dreams")),
-        translation("Portuguese (Brazil)", t("SMarcosS", "S-Marcos-S")),
-        translation("Indonesian", t("Alhaidar Latif", "zylhdrXP")),
-        translation("Polish", t("Kacper", "ziomek3120"), t("rehork")),
-        translation("Traditional Chinese", t("DenlNister", "nnn950711")),
-        translation("Turkish", t("Ümit Taylan", "jinetty")),
-        translation("Russian", t("Dmitry", "dkpost3")),
-        translation("Persian", t("Arman Altafi", "Arman-ATI")),
-        translation("Vietnamese", t("ZetyaWyn"))
-    )
+    val translationRows = remember {
+        listOf(
+            translation("Spanish (Spain)", t("sm6150-dreams")),
+            translation("Portuguese (Brazil)", t("SMarcosS", "S-Marcos-S")),
+            translation("Indonesian", t("Alhaidar Latif", "zylhdrXP")),
+            translation("Polish", t("Kacper", "ziomek3120"), t("rehork")),
+            translation("Traditional Chinese", t("DenlNister", "nnn950711")),
+            translation("Turkish", t("Ümit Taylan", "jinetty")),
+            translation("Russian", t("Dmitry", "dkpost3")),
+            translation("Persian", t("Arman Altafi", "Arman-ATI")),
+            translation("Vietnamese", t("ZetyaWyn"))
+        ).chunked(2)
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -195,17 +195,11 @@ fun CreditsDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(152.dp)
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.primaryContainer,
-                                    MaterialTheme.colorScheme.tertiaryContainer
-                                )
-                            )
-                        )
+                        .background(MaterialTheme.colorScheme.primaryContainer)
                 ) {
                     FilledTonalIconButton(
                         onClick = onDismiss,
+                        shapes = IconButtonDefaults.shapes(),
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(14.dp),
@@ -352,7 +346,7 @@ fun CreditsDialog(
                         )
                     }
 
-                    items(mainContributors) { contributor ->
+                    items(mainContributors, key = { it.githubUsername }) { contributor ->
                         ContributorCard(contributor = contributor)
                     }
 
@@ -365,7 +359,7 @@ fun CreditsDialog(
                         )
                     }
 
-                    items(translationEntries.chunked(2)) { rowEntries ->
+                    items(translationRows, key = { it.first().language }) { rowEntries ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -433,7 +427,7 @@ fun CreditsDialog(
                                         context.startActivity(intent)
                                     },
                                     modifier = Modifier.fillMaxWidth(),
-                                    shape = CircleShape,
+                                    shapes = ButtonDefaults.shapes(),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = MaterialTheme.colorScheme.primary,
                                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -505,7 +499,7 @@ fun CreditsDialog(
                     Button(
                         onClick = onDismiss,
                         modifier = Modifier.fillMaxWidth(0.55f),
-                        shape = CircleShape,
+                        shapes = ButtonDefaults.shapes(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
                             contentColor = MaterialTheme.colorScheme.onPrimary
@@ -756,15 +750,12 @@ private fun StackedAvatars(
     ) {
         translators.forEachIndexed { index, translator ->
             val isActive = index == currentIndex
-            val animatedScale by animateFloatAsState(
+            val animatedScaleState = animateFloatAsState(
                 targetValue = if (isActive || count == 1) 1f else 0.82f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                ),
+                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                 label = "avatarScale_$index"
             )
-            val animatedAlpha by animateFloatAsState(
+            val animatedAlphaState = animateFloatAsState(
                 targetValue = if (isActive || count == 1) 1f else 0.65f,
                 animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
                 label = "avatarAlpha_$index"
@@ -777,9 +768,10 @@ private fun StackedAvatars(
                     .offset(x = offsetX)
                     .zIndex(zIndex)
                     .graphicsLayer {
-                        scaleX = animatedScale
-                        scaleY = animatedScale
-                        alpha = animatedAlpha
+                        val s = animatedScaleState.value
+                        scaleX = s
+                        scaleY = s
+                        alpha = animatedAlphaState.value
                     }
                     .border(
                         width = if (count > 1) 1.5.dp else 0.dp,

@@ -33,7 +33,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +44,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import org.lunaris.dolby.R
 import org.lunaris.dolby.domain.models.DolbyUiState
@@ -68,7 +68,7 @@ fun ModernDolbySettingsScreen(
     navController: NavController,
     bottomPadding: Dp = 0.dp,
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val showTitle by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val isScrolled by remember {
@@ -86,6 +86,7 @@ fun ModernDolbySettingsScreen(
                 actions = {
                     FilledTonalIconButton(
                         onClick = { showCreditsDialog = true },
+                        shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = MaterialTheme.colorScheme.onSurface
@@ -98,6 +99,7 @@ fun ModernDolbySettingsScreen(
                     }
                     FilledTonalIconButton(
                         onClick = { showResetDialog = true },
+                        shapes = IconButtonDefaults.shapes(),
                         modifier = Modifier.padding(end = 8.dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -210,14 +212,14 @@ private fun ModernDolbySettingsContent(
         ),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        item {
+        item(key = "heading") {
             DolbyPageHeading(
                 title = stringResource(R.string.dolby_title),
                 subtitle = stringResource(R.string.dolby_summary),
             )
         }
 
-        item {
+        item(key = "hero") {
             DolbyMainCard(
                 enabled = state.settings.enabled,
                 onEnabledChange = { viewModel.setDolbyEnabled(it) },
@@ -227,11 +229,11 @@ private fun ModernDolbySettingsContent(
             )
         }
 
-        item {
+        item(key = "notification_permission") {
             NotificationListenerPermissionCard()
         }
 
-        item {
+        item(key = "profile_selector") {
             AnimatedVisibility(
                 visible = state.settings.enabled,
                 enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
@@ -246,7 +248,7 @@ private fun ModernDolbySettingsContent(
             }
         }
 
-        item {
+        item(key = "ieq_selector") {
             AnimatedVisibility(
                 visible = state.settings.enabled && state.settings.currentProfile != 0,
                 enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
@@ -261,7 +263,7 @@ private fun ModernDolbySettingsContent(
             }
         }
 
-        item {
+        item(key = "app_profiles") {
             AnimatedVisibility(
                 visible = state.settings.enabled,
                 enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +

@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -42,22 +43,25 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +76,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
@@ -87,7 +92,6 @@ import org.lunaris.dolby.ui.components.ModernConfirmDialog
 import org.lunaris.dolby.ui.components.ModernSettingsCard
 import org.lunaris.dolby.ui.components.groupedItemShape
 import org.lunaris.dolby.ui.viewmodel.EqualizerViewModel
-import org.lunaris.dolby.utils.ToastHelper
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -97,8 +101,20 @@ fun PresetImportExportScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val exportManager = remember { PresetExportManager(context) }
-    val uiState by viewModel.uiState.collectAsState()
+    val exportManager = remember(context) { PresetExportManager(context) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val showFeedback: (String) -> Unit = remember(snackbarHostState, scope) {
+        { message ->
+            scope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(
+                    message = message,
+                    duration = SnackbarDuration.Short
+                )
+            }
+        }
+    }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val showTitle by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val isScrolled by remember {
@@ -124,10 +140,10 @@ fun PresetImportExportScreen(
                     isLoading = true
                     exportManager.exportPresetToFile(preset, uri).fold(
                         onSuccess = {
-                            ToastHelper.showToast(context, context.getString(R.string.preset_export_success))
+                            showFeedback(context.getString(R.string.preset_export_success))
                         },
                         onFailure = { e ->
-                            ToastHelper.showToast(context, "${context.getString(R.string.preset_export_failed)}: ${e.message}")
+                            showFeedback("${context.getString(R.string.preset_export_failed)}: ${e.message}")
                         }
                     )
                     isLoading = false
@@ -146,17 +162,14 @@ fun PresetImportExportScreen(
                     onSuccess = { preset ->
                         val error = viewModel.saveImportedPreset(preset)
                         if (error != null) {
-                            ToastHelper.showToast(context, error)
+                            showFeedback(error)
                         } else {
-                            ToastHelper.showToast(
-                                context,
-                                "Preset '${preset.name}' imported! (${preset.bandMode.displayName})"
-                            )
+                            showFeedback("Preset '${preset.name}' imported! (${preset.bandMode.displayName})")
                             viewModel.loadEqualizer()
                         }
                     },
                     onFailure = { e ->
-                        ToastHelper.showToast(context, "${context.getString(R.string.preset_import_failed)}: ${e.message}")
+                        showFeedback("${context.getString(R.string.preset_import_failed)}: ${e.message}")
                     }
                 )
                 isLoading = false
@@ -175,10 +188,10 @@ fun PresetImportExportScreen(
 
                 exportManager.exportMultiplePresets(presets, uri).fold(
                     onSuccess = {
-                        ToastHelper.showToast(context, "${presets.size} presets exported!")
+                        showFeedback("${presets.size} presets exported!")
                     },
                     onFailure = { e ->
-                        ToastHelper.showToast(context, "Batch export failed: ${e.message}")
+                        showFeedback("Batch export failed: ${e.message}")
                     }
                 )
                 isLoading = false
@@ -201,14 +214,11 @@ fun PresetImportExportScreen(
                                 successCount++
                             }
                         }
-                        ToastHelper.showToast(
-                            context,
-                            "Imported $successCount of ${presets.size} presets"
-                        )
+                        showFeedback("Imported $successCount of ${presets.size} presets")
                         viewModel.loadEqualizer()
                     },
                     onFailure = { e ->
-                        ToastHelper.showToast(context, "Batch import failed: ${e.message}")
+                        showFeedback("Batch import failed: ${e.message}")
                     }
                 )
                 isLoading = false
@@ -225,6 +235,7 @@ fun PresetImportExportScreen(
                 navigationIcon = {
                     FilledTonalIconButton(
                         onClick = { navController.navigateUp() },
+                        shapes = IconButtonDefaults.shapes(),
                         modifier = Modifier.padding(start = 8.dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -241,6 +252,7 @@ fun PresetImportExportScreen(
                     if (userPresets.isNotEmpty()) {
                         FilledTonalIconButton(
                             onClick = { showBatchExport = true },
+                            shapes = IconButtonDefaults.shapes(),
                             modifier = Modifier.padding(end = 8.dp),
                             colors = IconButtonDefaults.filledTonalIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -255,6 +267,22 @@ fun PresetImportExportScreen(
                     }
                 }
             )
+        },
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    shape = RoundedCornerShape(24.dp),
+                    containerColor = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                    actionColor = MaterialTheme.colorScheme.inversePrimary
+                )
+            }
         },
         containerColor = MaterialTheme.colorScheme.surface
     ) { paddingValues ->
@@ -296,7 +324,7 @@ fun PresetImportExportScreen(
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .height(48.dp),
-                                            shape = CircleShape,
+                                            shapes = ButtonDefaults.shapes(),
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.primary,
                                                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -315,16 +343,12 @@ fun PresetImportExportScreen(
                                                 overflow = TextOverflow.Ellipsis
                                             )
                                         }
-                                        Button(
+                                        FilledTonalButton(
                                             onClick = { batchImportLauncher.launch("*/*") },
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .height(48.dp),
-                                            shape = CircleShape,
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.primary,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary
-                                            )
+                                            shapes = ButtonDefaults.shapes()
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.FolderCopy,
@@ -349,20 +373,14 @@ fun PresetImportExportScreen(
                                                     onSuccess = { preset ->
                                                         val error = viewModel.saveImportedPreset(preset)
                                                         if (error != null) {
-                                                            ToastHelper.showToast(context, error)
+                                                            showFeedback(error)
                                                         } else {
-                                                            ToastHelper.showToast(
-                                                                context,
-                                                                "Preset imported from clipboard! (${preset.bandMode.displayName})"
-                                                            )
+                                                            showFeedback("Preset imported from clipboard! (${preset.bandMode.displayName})")
                                                             viewModel.loadEqualizer()
                                                         }
                                                     },
                                                     onFailure = { e ->
-                                                        ToastHelper.showToast(
-                                                            context,
-                                                            "Clipboard import failed: ${e.message}"
-                                                        )
+                                                        showFeedback("Clipboard import failed: ${e.message}")
                                                     }
                                                 )
                                                 isLoading = false
@@ -371,7 +389,7 @@ fun PresetImportExportScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(48.dp),
-                                        shape = CircleShape
+                                        shapes = ButtonDefaults.shapes()
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.ContentPaste,
@@ -420,7 +438,7 @@ fun PresetImportExportScreen(
                                 if (userPresets.isNotEmpty()) {
                                     TextButton(
                                         onClick = { showBatchExport = true },
-                                        shape = CircleShape
+                                        shapes = ButtonDefaults.shapes()
                                     ) {
                                         Text(
                                             text = stringResource(R.string.export_all),
@@ -465,16 +483,10 @@ fun PresetImportExportScreen(
                                             isLoading = true
                                             exportManager.copyPresetToClipboard(preset).fold(
                                                 onSuccess = {
-                                                    ToastHelper.showToast(
-                                                        context,
-                                                        "Preset copied to clipboard!"
-                                                    )
+                                                    showFeedback("Preset copied to clipboard!")
                                                 },
                                                 onFailure = { e ->
-                                                    ToastHelper.showToast(
-                                                        context,
-                                                        "Copy failed: ${e.message}"
-                                                    )
+                                                    showFeedback("Copy failed: ${e.message}")
                                                 }
                                             )
                                             isLoading = false
@@ -488,10 +500,7 @@ fun PresetImportExportScreen(
                                                     context.startActivity(intent)
                                                 },
                                                 onFailure = { e ->
-                                                    ToastHelper.showToast(
-                                                        context,
-                                                        "Share failed: ${e.message}"
-                                                    )
+                                                    showFeedback("Share failed: ${e.message}")
                                                 }
                                             )
                                             isLoading = false
@@ -534,9 +543,10 @@ fun PresetImportExportScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            LoadingIndicator(
-                                modifier = Modifier.size(48.dp),
-                                color = MaterialTheme.colorScheme.primary
+                            ContainedLoadingIndicator(
+                                modifier = Modifier.size(56.dp),
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                indicatorColor = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
                                 text = stringResource(R.string.processing),
@@ -592,7 +602,7 @@ fun PresetImportExportScreen(
                         showBatchExport = false
                         batchExportLauncher.launch("dolby_presets_backup.ldp")
                     },
-                    shape = CircleShape,
+                    shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary
@@ -607,7 +617,7 @@ fun PresetImportExportScreen(
             dismissButton = {
                 TextButton(
                     onClick = { showBatchExport = false },
-                    shape = CircleShape,
+                    shapes = ButtonDefaults.shapes(),
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -633,7 +643,7 @@ fun PresetImportExportScreen(
                 scope.launch {
                     val name = presetToDelete!!.name
                     viewModel.deletePreset(presetToDelete!!)
-                    ToastHelper.showToast(context, "Preset '$name' deleted")
+                    showFeedback("Preset '$name' deleted")
                     viewModel.loadEqualizer()
                     showDeleteDialog = false
                     presetToDelete = null
@@ -689,6 +699,7 @@ private fun PresetExportCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilledTonalIconButton(
                         onClick = onExportFile,
+                        shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -702,6 +713,7 @@ private fun PresetExportCard(
                     }
                     FilledTonalIconButton(
                         onClick = onCopyClipboard,
+                        shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
@@ -715,6 +727,7 @@ private fun PresetExportCard(
                     }
                     FilledTonalIconButton(
                         onClick = onShare,
+                        shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                             contentColor = MaterialTheme.colorScheme.onTertiaryContainer
@@ -728,6 +741,7 @@ private fun PresetExportCard(
                     }
                     FilledTonalIconButton(
                         onClick = onDelete,
+                        shapes = IconButtonDefaults.shapes(),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.errorContainer,
                             contentColor = MaterialTheme.colorScheme.onErrorContainer

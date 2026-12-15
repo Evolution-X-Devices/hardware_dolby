@@ -8,9 +8,11 @@
 package org.lunaris.dolby.ui.screens
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,7 +59,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +78,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
@@ -101,7 +103,15 @@ fun AppProfileScreen(
     viewModel: AppProfileViewModel,
     navController: NavController
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val profiles = stringArrayResource(R.array.dolby_profile_entries)
+    val profileValues = stringArrayResource(R.array.dolby_profile_values)
+    val profileOptions = remember(profiles, profileValues) {
+        profiles.mapIndexedNotNull { index, name ->
+            profileValues.getOrNull(index)?.toIntOrNull()?.let { it to name }
+        }
+    }
+    val profileNameByValue = remember(profileOptions) { profileOptions.toMap() }
     val listState = rememberLazyListState()
     val showTitle by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val isScrolled by remember {
@@ -120,6 +130,7 @@ fun AppProfileScreen(
                 navigationIcon = {
                     FilledTonalIconButton(
                         onClick = { navController.navigateUp() },
+                        shapes = IconButtonDefaults.shapes(),
                         modifier = Modifier.padding(start = 8.dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -138,6 +149,7 @@ fun AppProfileScreen(
                         if (state.appsWithProfiles.isNotEmpty()) {
                             FilledTonalIconButton(
                                 onClick = { showClearAllDialog = true },
+                                shapes = IconButtonDefaults.shapes(),
                                 colors = IconButtonDefaults.filledTonalIconButtonColors(
                                     containerColor = MaterialTheme.colorScheme.errorContainer,
                                     contentColor = MaterialTheme.colorScheme.onErrorContainer
@@ -152,6 +164,7 @@ fun AppProfileScreen(
                     }
                     FilledTonalIconButton(
                         onClick = { viewModel.loadApps() },
+                        shapes = IconButtonDefaults.shapes(),
                         modifier = Modifier.padding(end = 8.dp),
                         colors = IconButtonDefaults.filledTonalIconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -266,6 +279,16 @@ fun AppProfileScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
+                                val allChipCorner by animateDpAsState(
+                                    targetValue = if (!assignedOnly) 20.dp else 10.dp,
+                                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                                    label = "all_chip_corner"
+                                )
+                                val assignedChipCorner by animateDpAsState(
+                                    targetValue = if (assignedOnly) 20.dp else 10.dp,
+                                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                                    label = "assigned_chip_corner"
+                                )
                                 FilterChip(
                                     selected = !assignedOnly,
                                     onClick = { assignedOnly = false },
@@ -284,7 +307,7 @@ fun AppProfileScreen(
                                             )
                                         }
                                     } else null,
-                                    shape = CircleShape
+                                    shape = RoundedCornerShape(allChipCorner)
                                 )
                                 FilterChip(
                                     selected = assignedOnly,
@@ -304,7 +327,7 @@ fun AppProfileScreen(
                                             )
                                         }
                                     } else null,
-                                    shape = CircleShape
+                                    shape = RoundedCornerShape(assignedChipCorner)
                                 )
                             }
                         }
@@ -323,6 +346,8 @@ fun AppProfileScreen(
                             AppProfileItem(
                                 app = app,
                                 shape = groupedItemShape(index, filteredApps.size),
+                                profileOptions = profileOptions,
+                                profileNameByValue = profileNameByValue,
                                 onProfileSelected = { profile ->
                                     viewModel.setAppProfile(app.packageName, profile)
                                 }
@@ -366,11 +391,11 @@ fun AppProfileScreen(
 private fun AppProfileItem(
     app: AppInfo,
     shape: Shape,
+    profileOptions: List<Pair<Int, String>>,
+    profileNameByValue: Map<Int, String>,
     onProfileSelected: (Int) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val profiles = stringArrayResource(R.array.dolby_profile_entries)
-    val profileValues = stringArrayResource(R.array.dolby_profile_values)
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -399,14 +424,25 @@ private fun AppProfileItem(
         label = "app_row_fg"
     )
 
+    val defaultProfileLabel = stringResource(R.string.app_profiles_default)
     val currentProfileName = if (isAssigned) {
-        val index = profileValues.indexOfFirst { it.toIntOrNull() == app.assignedProfile }
-        if (index >= 0) profiles[index] else stringResource(R.string.app_profiles_default)
+        profileNameByValue[app.assignedProfile] ?: defaultProfileLabel
     } else {
-        stringResource(R.string.app_profiles_default)
+        defaultProfileLabel
     }
 
     val pillInteraction = remember { MutableInteractionSource() }
+    val pillPressed by pillInteraction.collectIsPressedAsState()
+    val pillCorner by animateDpAsState(
+        targetValue = when {
+            pillPressed -> 10.dp
+            expanded -> 12.dp
+            isAssigned -> 20.dp
+            else -> 14.dp
+        },
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "app_profile_pill_corner"
+    )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -479,7 +515,7 @@ private fun AppProfileItem(
                     },
                     interactionSource = pillInteraction,
                     modifier = Modifier.expressivePress(pillInteraction, scaleDown = 0.94f),
-                    shape = CircleShape,
+                    shape = RoundedCornerShape(pillCorner),
                     color = if (isAssigned) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -554,8 +590,7 @@ private fun AppProfileItem(
                         }
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    profiles.forEachIndexed { index, profileName ->
-                        val profileValue = profileValues.getOrNull(index)?.toIntOrNull() ?: return@forEachIndexed
+                    profileOptions.forEach { (profileValue, profileName) ->
                         val selected = app.assignedProfile == profileValue
                         DropdownMenuItem(
                             leadingIcon = {

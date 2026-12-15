@@ -202,7 +202,7 @@ private fun IeqOption(
 ) {
     val colors = MaterialTheme.colorScheme
     val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
+    val scaleState = animateFloatAsState(
         targetValue = if (pressed) 0.96f else 1f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "ieq_option_press",
@@ -253,6 +253,7 @@ private fun IeqOption(
         onClick = onClick,
         modifier = modifier
             .graphicsLayer {
+                val scale = scaleState.value
                 scaleX = scale
                 scaleY = scale
             }

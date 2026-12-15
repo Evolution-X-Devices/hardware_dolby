@@ -10,10 +10,8 @@ package org.lunaris.dolby.ui.components
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -55,11 +53,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -81,7 +79,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -105,6 +102,7 @@ import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
 import org.lunaris.dolby.utils.HapticFeedbackHelper
 import org.lunaris.dolby.utils.rememberHapticFeedback
+import kotlin.math.roundToInt
 
 fun groupedCardShape(
     first: Boolean,
@@ -121,18 +119,20 @@ fun groupedCardShape(
 fun groupedItemShape(index: Int, count: Int): RoundedCornerShape =
     groupedCardShape(first = index == 0, last = index == count - 1)
 
+@Composable
 fun Modifier.expressivePress(
     interactionSource: MutableInteractionSource,
     enabled: Boolean = true,
     scaleDown: Float = 0.96f
-): Modifier = composed {
+): Modifier {
     val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
+    val scaleState = animateFloatAsState(
         targetValue = if (pressed && enabled) scaleDown else 1f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "expressive_press_scale"
     )
-    graphicsLayer {
+    return graphicsLayer {
+        val scale = scaleState.value
         scaleX = scale
         scaleY = scale
     }
@@ -145,17 +145,15 @@ fun Modifier.squishable(
 ): Modifier {
     var isPressed by remember { mutableStateOf(false) }
 
-    val scale by animateFloatAsState(
+    val scaleState = animateFloatAsState(
         targetValue = if (isPressed && enabled) scaleDown else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "squish_scale"
     )
 
     return this
         .graphicsLayer {
+            val scale = scaleState.value
             scaleX = scale
             scaleY = scale
         }
@@ -211,17 +209,11 @@ fun ExpressiveLoadingState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)
     ) {
-        Surface(
-            shape = MaterialShapes.Cookie9Sided.toShape(),
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
-        ) {
-            LoadingIndicator(
-                modifier = Modifier
-                    .padding(14.dp)
-                    .size(56.dp),
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
+        ContainedLoadingIndicator(
+            modifier = Modifier.size(64.dp),
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            indicatorColor = MaterialTheme.colorScheme.onPrimaryContainer
+        )
         Text(
             text = message,
             style = MaterialTheme.typography.bodyLargeEmphasized,
@@ -246,7 +238,7 @@ fun ExpressiveErrorState(
     ) {
         Surface(
             modifier = Modifier.size(68.dp),
-            shape = MaterialShapes.Cookie9Sided.toShape(),
+            shape = MaterialShapes.SoftBurst.toShape(),
             color = MaterialTheme.colorScheme.errorContainer,
             contentColor = MaterialTheme.colorScheme.onErrorContainer
         ) {
@@ -267,7 +259,7 @@ fun ExpressiveErrorState(
         if (onRetry != null) {
             Button(
                 onClick = onRetry,
-                shape = CircleShape,
+                shapes = ButtonDefaults.shapes(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
@@ -303,7 +295,7 @@ fun ExpressiveEmptyState(
     ) {
         Surface(
             modifier = Modifier.size(72.dp),
-            shape = MaterialShapes.Cookie9Sided.toShape(),
+            shape = MaterialShapes.Clover4Leaf.toShape(),
             color = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
         ) {
@@ -333,7 +325,7 @@ fun ExpressiveEmptyState(
             Spacer(modifier = Modifier.height(4.dp))
             Button(
                 onClick = onAction,
-                shape = CircleShape
+                shapes = ButtonDefaults.shapes()
             ) {
                 Text(
                     text = actionLabel,
@@ -437,15 +429,12 @@ fun DolbyMainCard(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "dolby_wave_accent",
     )
-    val logoScale by animateFloatAsState(
+    val logoScaleState = animateFloatAsState(
         targetValue = if (enabled) 1f else 0.94f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "dolby_logo_scale"
     )
-    val logoRotation by animateFloatAsState(
+    val logoRotationState = animateFloatAsState(
         targetValue = if (enabled) 0f else -8f,
         animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
         label = "dolby_logo_rotation"
@@ -486,26 +475,50 @@ fun DolbyMainCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                Surface(
-                    shape = if (enabled) {
-                        MaterialShapes.Cookie9Sided.toShape()
-                    } else {
-                        RoundedCornerShape(24.dp)
-                    },
-                    color = logoContainerColor,
+                val logoMotionScheme = MaterialTheme.motionScheme
+                Box(
                     modifier = Modifier
                         .size(72.dp)
                         .graphicsLayer {
-                            scaleX = logoScale
-                            scaleY = logoScale
-                            rotationZ = logoRotation
+                            val scale = logoScaleState.value
+                            scaleX = scale
+                            scaleY = scale
+                            rotationZ = logoRotationState.value
                         },
+                    contentAlignment = Alignment.Center
                 ) {
-                    DolbyLogo(
-                        modifier = Modifier.padding(18.dp),
-                        leftColor = logoTintColor,
-                        rightColor = logoTintColor,
-                    )
+                    AnimatedContent(
+                        targetState = enabled,
+                        transitionSpec = {
+                            (scaleIn(
+                                initialScale = 0.84f,
+                                animationSpec = logoMotionScheme.defaultSpatialSpec()
+                            ) + fadeIn(logoMotionScheme.fastEffectsSpec()))
+                                .togetherWith(
+                                    scaleOut(
+                                        targetScale = 0.84f,
+                                        animationSpec = logoMotionScheme.fastSpatialSpec()
+                                    ) + fadeOut(logoMotionScheme.fastEffectsSpec())
+                                )
+                        },
+                        label = "dolby_logo_shape"
+                    ) { isEnabled ->
+                        Surface(
+                            shape = if (isEnabled) {
+                                MaterialShapes.Cookie9Sided.toShape()
+                            } else {
+                                RoundedCornerShape(24.dp)
+                            },
+                            color = logoContainerColor,
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            DolbyLogo(
+                                modifier = Modifier.padding(18.dp),
+                                leftColor = logoTintColor,
+                                rightColor = logoTintColor,
+                            )
+                        }
+                    }
                 }
                 AnimatedWaveformBanner(
                     modifier = Modifier
@@ -763,12 +776,9 @@ fun ModernSettingSwitch(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "switch_icon_tint"
     )
-    val iconScale by animateFloatAsState(
+    val iconScaleState = animateFloatAsState(
         targetValue = if (checked && enabled) 1.04f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "switch_icon_scale"
     )
 
@@ -809,8 +819,9 @@ fun ModernSettingSwitch(
                         modifier = Modifier
                             .size(40.dp)
                             .graphicsLayer {
-                                scaleX = iconScale
-                                scaleY = iconScale
+                                val scale = iconScaleState.value
+                                scaleX = scale
+                                scaleY = scale
                             },
                         shape = RoundedCornerShape(13.dp),
                         color = iconContainerColor
@@ -904,7 +915,7 @@ fun ModernSettingSlider(
         lastHapticValue = value
     }
 
-    val displayValue = sliderValue.toInt()
+    val displayValue = sliderValue.roundToInt()
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -934,7 +945,9 @@ fun ModernSettingSlider(
                 ) {
                     Text(
                         text = valueLabel(displayValue),
-                        style = MaterialTheme.typography.labelLargeEmphasized,
+                        style = MaterialTheme.typography.labelLargeEmphasized.copy(
+                            fontFeatureSettings = "tnum"
+                        ),
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                     )
@@ -943,10 +956,11 @@ fun ModernSettingSlider(
 
             Spacer(modifier = Modifier.height(6.dp))
 
+            val showTicks = steps in 1..20
             Slider(
                 value = sliderValue.coerceIn(valueRange.start, valueRange.endInclusive),
                 onValueChange = { newValue ->
-                    val intValue = newValue.toInt()
+                    val intValue = newValue.roundToInt()
                     if (intValue != lastHapticValue) {
                         scope.launch {
                             haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.TEXTURE_TICK)
@@ -962,9 +976,17 @@ fun ModernSettingSlider(
                 colors = SliderDefaults.colors(
                     thumbColor = MaterialTheme.colorScheme.primary,
                     activeTrackColor = MaterialTheme.colorScheme.primary,
-                    activeTickColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
+                    activeTickColor = if (showTicks) {
+                        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)
+                    } else {
+                        Color.Transparent
+                    },
                     inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    inactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                    inactiveTickColor = if (showTicks) {
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                    } else {
+                        Color.Transparent
+                    }
                 )
             )
         }
@@ -1104,6 +1126,17 @@ fun ModernSettingSelector(
             } else {
                 val currentLabel = options.firstOrNull { it.first == currentValue }?.second ?: ""
                 var expanded by remember { mutableStateOf(false) }
+                val triggerInteraction = remember { MutableInteractionSource() }
+                val triggerPressed by triggerInteraction.collectIsPressedAsState()
+                val triggerCorner by animateDpAsState(
+                    targetValue = when {
+                        triggerPressed -> 12.dp
+                        expanded -> 16.dp
+                        else -> 22.dp
+                    },
+                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                    label = "selector_dropdown_corner"
+                )
 
                 Box {
                     Surface(
@@ -1113,8 +1146,11 @@ fun ModernSettingSelector(
                             }
                             expanded = true
                         },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
+                        interactionSource = triggerInteraction,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .expressivePress(triggerInteraction, scaleDown = 0.98f),
+                        shape = RoundedCornerShape(triggerCorner),
                         color = MaterialTheme.colorScheme.secondaryContainer,
                         contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                     ) {
@@ -1218,7 +1254,11 @@ fun ModernConfirmDialog(
         icon = {
             Surface(
                 modifier = Modifier.size(60.dp),
-                shape = MaterialShapes.Cookie9Sided.toShape(),
+                shape = if (isDestructive) {
+                    MaterialShapes.SoftBurst.toShape()
+                } else {
+                    MaterialShapes.Cookie9Sided.toShape()
+                },
                 color = iconContainer
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -1249,7 +1289,7 @@ fun ModernConfirmDialog(
         confirmButton = {
             Button(
                 onClick = onConfirm,
-                shape = CircleShape,
+                shapes = ButtonDefaults.shapes(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = confirmBg,
                     contentColor = confirmFg
@@ -1264,7 +1304,7 @@ fun ModernConfirmDialog(
         dismissButton = {
             TextButton(
                 onClick = onDismiss,
-                shape = CircleShape,
+                shapes = ButtonDefaults.shapes(),
                 colors = ButtonDefaults.textButtonColors(
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
