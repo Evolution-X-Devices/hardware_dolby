@@ -164,6 +164,9 @@ V816.0.14.0.UMRCNXM (HEVC and AVC, normal and secure):
 `c2.dolby.egl`, `libdolbyvision` (patched to allocate its GraphicBuffer with the
 new size, `mov w0, #0x100` -> `#0xd30` at 0x35500) and
 `libdolbyottcameracontrol`, 64-bit only.
+The decoders, the encoder, `c2.dolby.egl` and `libdolbyvision` link
+`libstagefright_foundation-v33`: they embed the smaller Android 13 `AHandler`,
+which the current library writes past.
 `dolby_vision.cfg` is marble's (Tmax 900) and `media_codecs_dolby_vision.xml`
 declares `c2.dolby.decoder.{hevc,avc}`. The secure decoders stay in the store
 but are left out of the codec list, as protected playback does not get through
