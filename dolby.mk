@@ -136,6 +136,7 @@ PRODUCT_PACKAGES += \
     dvs-hal-service \
     libdolbyottcameracontrol \
     libdolbyvision \
+    libstagefright_foundation-v33.vendor \
     vendor.dolby.dvs@1.0
 endif
 
