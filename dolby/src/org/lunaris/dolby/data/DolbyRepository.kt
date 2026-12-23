@@ -697,8 +697,9 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             val presetNames = context.resources.getStringArray(R.array.dolby_preset_entries)
             
             presetValues.forEachIndexed { index, preset ->
-                val presetTenBand = convertTo10Band(preset)
-                if (gainsMatch(presetTenBand, currentGainsString)) {
+                if (BandMode.values().any {
+                        gainsMatch(convertTo10Band(projectToBandMode(preset, it)), currentGainsString)
+                    }) {
                     return presetNames[index]
                 }
             }
@@ -715,6 +716,11 @@ class DolbyRepository(private val context: Context) : AutoCloseable {
             DolbyConstants.dlog(TAG, "Error getting preset name: ${e.message}")
             context.getString(R.string.dolby_preset_custom)
         }
+    }
+
+    private fun projectToBandMode(gainsString: String, bandMode: BandMode): String {
+        val gains = gainsString.split(",").map { it.trim().toIntOrNull() ?: 0 }.toIntArray()
+        return serializeGains(deserializeGains(gains, bandMode), bandMode).joinToString(",")
     }
 
     private fun convertTo10Band(gainsString: String): String {
