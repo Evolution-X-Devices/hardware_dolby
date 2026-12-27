@@ -73,7 +73,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -138,6 +137,8 @@ import org.lunaris.dolby.domain.models.BandGain
 import org.lunaris.dolby.domain.models.BandMode
 import org.lunaris.dolby.domain.models.EqualizerPreset
 import org.lunaris.dolby.domain.models.EqualizerUiState
+import org.lunaris.dolby.ui.components.ExpressiveMenu
+import org.lunaris.dolby.ui.components.ExpressiveMenuAction
 import org.lunaris.dolby.ui.components.CompactFrequencyResponseCurve
 import org.lunaris.dolby.ui.components.DolbyPageHeading
 import org.lunaris.dolby.ui.components.DolbyTopAppBar
@@ -225,46 +226,44 @@ fun ModernEqualizerScreen(
                                 contentDescription = stringResource(R.string.dolby_more_options)
                             )
                         }
-                        DropdownMenu(
+                        ExpressiveMenu(
                             expanded = showActions,
-                            onDismissRequest = { showActions = false },
-                            shape = MaterialTheme.shapes.large
+                            onDismissRequest = { showActions = false }
                         ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.preset_import_export)) },
-                                leadingIcon = { Icon(Icons.Rounded.ImportExport, null) },
+                            val canDelete =
+                                (uiState as? EqualizerUiState.Success)?.currentPreset?.isUserDefined == true
+                            val count = if (canDelete) 3 else 2
+                            ExpressiveMenuAction(
+                                text = stringResource(R.string.preset_import_export),
+                                icon = Icons.Rounded.ImportExport,
+                                index = 0,
+                                count = count,
                                 onClick = {
                                     showActions = false
                                     navController.navigate(Screen.ImportExport.route)
-                                },
+                                }
                             )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.dolby_geq_reset_gains)) },
-                                leadingIcon = { Icon(Icons.Rounded.RestartAlt, null) },
+                            ExpressiveMenuAction(
+                                text = stringResource(R.string.dolby_geq_reset_gains),
+                                icon = Icons.Rounded.RestartAlt,
+                                index = 1,
+                                count = count,
                                 onClick = {
                                     showActions = false
                                     showResetDialog = true
-                                },
+                                }
                             )
-                            if ((uiState as? EqualizerUiState.Success)?.currentPreset?.isUserDefined == true) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = stringResource(R.string.dolby_geq_delete_preset),
-                                            color = MaterialTheme.colorScheme.error
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Delete,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.error
-                                        )
-                                    },
+                            if (canDelete) {
+                                ExpressiveMenuAction(
+                                    text = stringResource(R.string.dolby_geq_delete_preset),
+                                    icon = Icons.Rounded.Delete,
+                                    index = 2,
+                                    count = count,
+                                    color = MaterialTheme.colorScheme.error,
                                     onClick = {
                                         showActions = false
                                         showDeleteDialog = true
-                                    },
+                                    }
                                 )
                             }
                         }

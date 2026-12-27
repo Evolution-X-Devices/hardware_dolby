@@ -41,14 +41,11 @@ import androidx.compose.material.icons.rounded.ClearAll
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -84,6 +81,8 @@ import kotlinx.coroutines.launch
 import org.lunaris.dolby.R
 import org.lunaris.dolby.data.AppInfo
 import org.lunaris.dolby.domain.models.AppProfileUiState
+import org.lunaris.dolby.ui.components.ExpressiveMenu
+import org.lunaris.dolby.ui.components.ExpressiveMenuOption
 import org.lunaris.dolby.ui.components.DolbyPageHeading
 import org.lunaris.dolby.ui.components.DolbyTopAppBar
 import org.lunaris.dolby.ui.components.ExpressiveEmptyState
@@ -552,84 +551,29 @@ private fun AppProfileItem(
                     }
                 }
 
-                DropdownMenu(
+                ExpressiveMenu(
                     expanded = expanded,
-                    onDismissRequest = { expanded = false },
-                    shape = MaterialTheme.shapes.large
+                    onDismissRequest = { expanded = false }
                 ) {
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = stringResource(R.string.app_profiles_default),
-                                style = if (app.assignedProfile == -1) {
-                                    MaterialTheme.typography.bodyLargeEmphasized
-                                } else {
-                                    MaterialTheme.typography.bodyLarge
-                                },
-                                color = if (app.assignedProfile == -1) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                }
-                            )
-                        },
-                        trailingIcon = if (app.assignedProfile == -1) {
-                            {
-                                Icon(
-                                    imageVector = Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        } else null,
+                    val count = profileOptions.size + 1
+                    ExpressiveMenuOption(
+                        text = stringResource(R.string.app_profiles_default),
+                        selected = app.assignedProfile == -1,
+                        index = 0,
+                        count = count,
                         onClick = {
                             scope.launch { haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK) }
                             onProfileSelected(-1)
                             expanded = false
                         }
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    profileOptions.forEach { (profileValue, profileName) ->
-                        val selected = app.assignedProfile == profileValue
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = profileIconFor(profileValue),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = if (selected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    }
-                                )
-                            },
-                            text = {
-                                Text(
-                                    text = profileName,
-                                    style = if (selected) {
-                                        MaterialTheme.typography.bodyLargeEmphasized
-                                    } else {
-                                        MaterialTheme.typography.bodyLarge
-                                    },
-                                    color = if (selected) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    }
-                                )
-                            },
-                            trailingIcon = if (selected) {
-                                {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            } else null,
+                    profileOptions.forEachIndexed { index, (profileValue, profileName) ->
+                        ExpressiveMenuOption(
+                            text = profileName,
+                            selected = app.assignedProfile == profileValue,
+                            index = index + 1,
+                            count = count,
+                            icon = profileIconFor(profileValue),
                             onClick = {
                                 scope.launch { haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK) }
                                 onProfileSelected(profileValue)

@@ -54,8 +54,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
@@ -1172,37 +1170,16 @@ fun ModernSettingSelector(
                             )
                         }
                     }
-                    DropdownMenu(
+                    ExpressiveMenu(
                         expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                        shape = MaterialTheme.shapes.large
+                        onDismissRequest = { expanded = false }
                     ) {
-                        options.forEach { (value, entry) ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = entry,
-                                        style = if (value == currentValue) {
-                                            MaterialTheme.typography.bodyLargeEmphasized
-                                        } else {
-                                            MaterialTheme.typography.bodyLarge
-                                        },
-                                        color = if (value == currentValue) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        }
-                                    )
-                                },
-                                trailingIcon = if (value == currentValue) {
-                                    {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Check,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                } else null,
+                        options.forEachIndexed { index, (value, entry) ->
+                            ExpressiveMenuOption(
+                                text = entry,
+                                selected = value == currentValue,
+                                index = index,
+                                count = options.size,
                                 onClick = {
                                     scope.launch {
                                         haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
